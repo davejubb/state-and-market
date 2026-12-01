@@ -1,0 +1,864 @@
+<!doctype html>
+<html lang="en-GB">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Three centuries of reserve currencies, scored on what reserve holders price.">
+<meta property="og:title" content="Reserve Currencies, 1700–2026">
+<meta property="og:description" content="Three centuries of reserve currencies, scored on what reserve holders price.">
+<style>*{box-sizing:border-box}body{margin:0}</style>
+<title>Reserve Currencies, 1700–2026</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<style>
+
+/* Layout: single reading column (~72ch) with charts breaking out to a wider measure; rubric as a ruled specification table. */
+:root{
+  --bg:#f6f7f8; --surface:#ffffff; --ink:#14181d; --ink-2:#4b5560; --ink-3:#7a848e;
+  --rule:#d9dee3; --grid:#e8ecef; --band:#eef1f4; --band-2:#f3f5f7; --accent:#2b4a66;
+  --uk:#1baf7a; --us:#2a78d6; --ru:#e34948; --cn:#eda100; --ea:#6250d6;
+  --seq-0:#eef4fb; --seq-1:#cde2fb; --seq-2:#9ec5f4; --seq-3:#6da7ec; --seq-4:#3987e5; --seq-5:#256abf; --seq-6:#184f95; --seq-7:#0d366b;
+  --f-display:"Archivo","Helvetica Neue",Arial,sans-serif;
+  --f-body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#111418; --surface:#181c21; --ink:#eef0f2; --ink-2:#b9c0c7; --ink-3:#8a939c;
+  --rule:#2c333b; --grid:#242a31; --band:#1e242a; --band-2:#1b2026; --accent:#9cc0e0;
+  --uk:#199e70; --us:#3987e5; --ru:#e66767; --cn:#c98500; --ea:#9085e9;
+  --seq-0:#1b2430; --seq-1:#1d3550; --seq-2:#184f95; --seq-3:#1c5cab; --seq-4:#2a78d6; --seq-5:#5598e7; --seq-6:#86b6ef; --seq-7:#cde2fb;
+  color-scheme:dark }}
+:root[data-theme="dark"]{
+  --bg:#111418; --surface:#181c21; --ink:#eef0f2; --ink-2:#b9c0c7; --ink-3:#8a939c;
+  --rule:#2c333b; --grid:#242a31; --band:#1e242a; --band-2:#1b2026; --accent:#9cc0e0;
+  --uk:#199e70; --us:#3987e5; --ru:#e66767; --cn:#c98500; --ea:#9085e9;
+  --seq-0:#1b2430; --seq-1:#1d3550; --seq-2:#184f95; --seq-3:#1c5cab; --seq-4:#2a78d6; --seq-5:#5598e7; --seq-6:#86b6ef; --seq-7:#cde2fb;
+  color-scheme:dark }
+body{background:var(--bg);color:var(--ink);font:15px/1.6 var(--f-body)}
+.wrap{max-width:1080px;margin:0 auto;padding-block:40px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:56px}
+.prose{max-width:72ch}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;letter-spacing:-.01em}
+h1{font-size:clamp(30px,5vw,48px);font-weight:800;line-height:1.05}
+h2{font-size:24px;font-weight:700;margin-bottom:10px}
+h3{font-size:16px;font-weight:700;margin:22px 0 6px}
+p{margin:0 0 12px}
+a{color:var(--accent)}
+.eyebrow{font:500 12px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);margin-bottom:10px}
+.lede{font-size:18px;color:var(--ink-2);max-width:66ch;margin-top:14px}
+.muted{color:var(--ink-2)} .small{font-size:13px}
+section{display:grid;gap:14px;min-width:0}
+.panel{background:var(--surface);border:1px solid var(--rule);border-radius:6px;padding:18px;min-width:0}
+.legend{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:5px 11px;border:1px solid var(--rule);border-radius:999px;background:var(--surface);color:var(--ink);font:500 13px var(--f-body);cursor:pointer}
+.chip[aria-pressed="false"]{opacity:.45}
+.chip .sw{width:14px;height:3px;border-radius:2px}
+.chip:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.chartbox{position:relative;min-width:0}
+.chartbox svg{display:block;width:100%;height:auto;overflow:visible}
+.axis text{fill:var(--ink-3);font:11px var(--f-mono)}
+.axis line,.axis path{stroke:var(--rule)}
+.grid line{stroke:var(--grid)}
+.brand{fill:var(--ink-3);font:600 11px var(--f-body);letter-spacing:.02em}
+.src{fill:var(--ink-3);font:10.5px var(--f-body)}
+.tip{position:absolute;pointer-events:none;background:var(--surface);border:1px solid var(--rule);border-radius:6px;padding:10px 12px;font-size:12.5px;line-height:1.45;box-shadow:0 6px 24px rgba(0,0,0,.12);max-width:320px;z-index:5}
+.tip b{font-family:var(--f-mono);font-weight:500}
+.tip .row{display:flex;gap:8px;align-items:baseline;justify-content:space-between}
+.tip .ev{margin-top:6px;padding-top:6px;border-top:1px solid var(--rule);color:var(--ink-2)}
+.tip .ev div{margin-top:3px}
+.kv{font-variant-numeric:tabular-nums;font-family:var(--f-mono)}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media (max-width:820px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:460px){.cards{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--rule);border-radius:6px;padding:14px;display:grid;gap:6px;min-width:0;align-content:start}
+.card .nm{display:flex;align-items:center;gap:8px;font:700 15px var(--f-display)}
+.card .dot{width:10px;height:10px;border-radius:50%}
+.card .line{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--ink-2)}
+.card .line span:last-child{font-family:var(--f-mono);color:var(--ink)}
+.card .prov span:first-child{font-style:italic}
+.card p{font-size:13px;color:var(--ink-2);margin:4px 0 0}
+.spec{width:100%;border-collapse:collapse;font-size:13.5px}
+.spec th,.spec td{border-top:1px solid var(--rule);padding:8px 10px;vertical-align:top;text-align:left}
+.spec th{font:600 12px var(--f-mono);color:var(--ink-3);letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
+.spec td:first-child{font-family:var(--f-mono);white-space:nowrap;color:var(--ink)}
+.scroll{overflow-x:auto;min-width:0}
+.formula{font-family:var(--f-mono);font-size:13.5px;background:var(--band);border-radius:4px;padding:10px 12px;overflow-x:auto}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.controls label{font-size:13px;color:var(--ink-2)}
+button.btn{font:500 13px var(--f-body);padding:6px 16px;border-radius:4px;border:1px solid var(--rule);background:var(--surface);color:var(--ink);cursor:pointer}
+input[type=range]{flex:1;min-width:160px;accent-color:var(--accent)}
+select{font:inherit;padding:5px 8px;border-radius:4px;border:1px solid var(--rule);background:var(--surface);color:var(--ink)}
+.evlist{display:grid;font-size:13.5px}
+.evrow{display:grid;grid-template-columns:52px 70px 34px minmax(0,1fr);gap:10px;padding:7px 0;border-top:1px solid var(--rule);align-items:baseline}
+.evrow .y{font-family:var(--f-mono);color:var(--ink-3)}
+.evrow .c{font-weight:600}
+.evrow .d{font-family:var(--f-mono);font-size:12px;color:var(--ink-2)}
+.data{border-collapse:collapse;font:12px var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.data th,.data td{padding:4px 8px;border-top:1px solid var(--rule);text-align:right}
+.data th{color:var(--ink-3);font-weight:500;position:sticky;top:0;background:var(--surface)}
+.data td:first-child,.data th:first-child{text-align:left}
+details summary{cursor:pointer;font-weight:600}
+.note{border-left:3px solid var(--rule);padding-left:14px;color:var(--ink-2)}
+footer{border-top:1px solid var(--rule);padding-top:18px;font-size:13px;color:var(--ink-3);display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+footer b{color:var(--ink-2)}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+
+/* Reserve page: four more issuers, from the same validated categorical palette (slots 2, 5, 6, 7). */
+:root{--nl:#eb6834;--fr:#e87ba4;--de:#008300;--ea:#6250d6;--jpy:#7a848e;--coin:#c39a3b}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){--nl:#d95926;--fr:#d55181;--de:#0ca30c;--ea:#9085e9;--jpy:#8a939c;--coin:#b8923f}}
+:root[data-theme="dark"]{--nl:#d95926;--fr:#d55181;--de:#0ca30c;--ea:#9085e9;--jpy:#8a939c;--coin:#b8923f}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:6px;overflow:hidden}
+.seg button{font:500 13px var(--f-body);padding:6px 14px;border:0;background:var(--surface);color:var(--ink-2);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--band);color:var(--ink);font-weight:600}
+.cards .big{font:700 26px var(--f-display);font-variant-numeric:tabular-nums}
+.cards .big small{font:500 12px var(--f-body);color:var(--ink-3);margin-left:4px}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--ink-2)}
+.key span{display:inline-flex;align-items:center;gap:6px}
+.key i{display:inline-block;width:16px;height:3px;border-radius:2px}
+.key i.dash{background:none!important;border-top:2px dashed currentColor;height:0}
+.key i.dot{width:9px;height:9px;border-radius:50%}
+.key i.hollow{width:8px;height:8px;border-radius:50%;background:none!important;border:2px solid currentColor}
+.callout{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media (max-width:820px){.callout{grid-template-columns:1fr}}
+.callout div{background:var(--surface);border:1px solid var(--rule);border-radius:6px;padding:14px;font-size:13.5px;color:var(--ink-2)}
+.spec.ages td:first-child{white-space:normal;min-width:88px;font-family:var(--f-body);font-weight:600}
+.spec.ages th{white-space:normal}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}
+@media (max-width:820px){.duo{grid-template-columns:1fr}}
+.duo .key{margin-bottom:6px}
+.callout b{display:block;color:var(--ink);font:700 15px var(--f-display);margin-bottom:4px}
+</style>
+
+<div class="wrap">
+
+<header>
+  <div class="eyebrow">Edinburgh Financial Analytics &nbsp;/&nbsp; Guilder · sterling · franc · mark · dollar · euro · yuan &nbsp;/&nbsp; 1700–2026</div>
+  <h1>Reserve Currencies, 1700–2026</h1>
+  <p class="lede">Three centuries of the institutions that reserve managers price, scored on the same rubric as <a href="index.html">State and Market</a>. Each issuer's suitability is set against its economic size and against what reserve holders actually did.</p>
+</header>
+
+<section>
+  <div class="eyebrow">Where things stand, 2026</div>
+  <div class="cards" id="cards"></div>
+  <p class="small muted">Suitability 2026* is provisional, scored from events to 25 November 2026. GDP shares come from Maddison 2023 (2022, purchasing-power basis). Reserve shares are IMF COFER for Q2 2026 on the new basis; sterling is 2024 on the old allocated basis. FX turnover is from the BIS 2025 survey, where each trade has two sides, so shares sum to 200%.</p>
+</section>
+
+<section class="prose">
+  <h2>What the scores say</h2>
+  <p><b>Amsterdam to London.</b> The Bank of Amsterdam failed in 1795, and in 1810 Napoleon wrote off two-thirds of the interest on Dutch debt. The Netherlands fell from 8.5 to 4.3. Britain held at 6.7–8.2, even with sterling inconvertible from 1797 to 1821, and its economy was already several times the Netherlands'.</p>
+  <p><b>London to New York.</b> Here size moved first. The US overtook Britain's economy by 1870 but scored lower than Britain until 1914. The dollar first passed sterling in reserves around 1924–26 while Britain still scored higher (8.8 against 7.5 in 1925), which shows that size and New York's new markets can outweigh a gap in these scores. That first lead didn't last. The US cancelled gold clauses and devalued in 1933–34, its score fell to 5.8 against Britain's 7.5, and sterling led again in the late 1930s, as Eichengreen and Flandreau found in central-bank records. The handover that stuck came when war and exchange controls cut Britain to 5.0 by 1945, against 5.7–7.5 for the US.</p>
+  <p><b>Today no issuer combines size with suitability.</b> The US scores 6.8, level with 1975 after the gold window closed and its lowest since 1945. The drop is driven by the 2022 freeze of Russia's reserves (foreign creditors, FC), tariffs (allocation, O2) and rule of law (G2). The euro area scores slightly higher at 7.1 but is two-thirds of US size and has no single safe asset, which the rubric does not score. China is larger than either at 21% of world GDP but scores 3.7. Britain scores 7.7 at 2% of world GDP.</p>
+  <p>Reserve shares have drifted from the dollar: 71% in 2000, 57% now. Dollar FX trading has not: the dollar was on one side of 89% of trades in 2025, within the 87–90% range of every survey since 1998. On these scores that's what to expect. Holders are diversifying at the margin while the network stays with the incumbent, because no challenger qualifies on both counts.</p>
+</section>
+
+<section>
+  <div class="controls">
+    <span class="small muted">Range</span>
+    <div class="seg" id="range"><button aria-pressed="true" data-r="1700">1700–2026</button><button aria-pressed="false" data-r="1870">Since 1870</button></div>
+    <div class="legend" id="chips"></div>
+  </div>
+</section>
+
+<section>
+  <h2>Reserve suitability</h2>
+  <p class="muted prose">10 minus the mean of allocation (O2), rule of law (G2) and treatment of foreign creditors (FC). Higher is better. Each issuer appears only while its currency was a contender. Shading marks the two handovers.</p>
+  <div class="panel"><div class="chartbox" id="suit"></div></div>
+</section>
+
+<section>
+  <h2>Economic size</h2>
+  <p class="muted prose">Share of world GDP. Solid while the issuer is scored above, faint outside that window. The 1700 points come from Maddison (2001) and are joined by a dotted line, because they use a different price basis from the Maddison Project points from 1820. Russia is the territory of the former USSR. The euro area is its 20 current members.</p>
+  <div class="panel"><div class="chartbox" id="size"></div></div>
+</section>
+
+<section>
+  <h2>What holders did</h2>
+  <p class="muted prose">One panel per measure, each covering only the years its source covers. The sources are never spliced. No currency-share series exists before 1899, so the 18th century shows dated milestones only.</p>
+  <div class="panel">
+    <div class="key" id="ckey"></div>
+    <div class="chartbox" id="overlay"></div>
+  </div>
+  <p class="small muted">Before 1914, shares come from Lindert's 1899 and 1913 estimates, as reported by Eichengreen &amp; Flandreau (2009). For 1920–33 there is no annual series; the shaded band carries their findings. For 1947–94 the shares are digitised from the vector chart in Eichengreen, Chiţu &amp; Mehl (2016), Figure 1, checked against COFER where the two overlap (dollar 2000: 71.0 v 71.1). From 1995 the source is IMF COFER, share of allocated reserves. Hollow markers are COFER on its new basis from 2025, which imputes unallocated reserves. The 2014 bond-currency study (Chiţu, Eichengreen &amp; Mehl) isn't shown, because its figures could not be extracted.</p>
+</section>
+
+<section>
+  <h2>External position</h2>
+  <p class="muted prose">What each issuer owns abroad minus what it owes foreigners, as a share of its GDP. Shown beside the scores, not in them: it is an economic stock, not a measure of how holders are treated, and scoring it would count the same risk twice through FC. These charts cover 1970 onwards and ignore the range control above.</p>
+  <div class="panel"><div class="chartbox" id="lead"></div></div>
+  <div class="panel" style="margin-top:14px"><div class="chartbox" id="nfa"></div></div>
+  <div class="duo">
+    <div class="panel"><div class="key" id="splitkey"></div><div class="chartbox" id="split"></div></div>
+    <div class="panel"><div class="key" id="inckey"></div><div class="chartbox" id="inc"></div></div>
+  </div>
+</section>
+
+<section class="prose">
+  <p><b>Every earlier leader was a creditor.</b> Britain's net overseas assets were about £4.2bn in 1913, roughly 1.75 times its GDP. The US went from a net debtor of $3.8bn in mid-1914 (about −10% of GDP) to a creditor by 1919: +$3.7bn on private account, and more than $12bn (about +15%) counting its war loans to Allied governments. It stayed a creditor until the mid-1980s. The Netherlands was Europe's lender in the 18th century, though no comparable figure exists. The US is the first issuer to hold the leading role as a large net debtor: −93% of GDP at the end of 2024 on Lane &amp; Milesi-Ferretti's figures. Current BEA figures put it at −69% (−$22.4tn) in Q2 2026. The difference is a revision of about $5tn, so read the level loosely.</p>
+  <p><b>Half of it is equity.</b> The US debt position has stayed between −45% and −54% of GDP since 2015. All the deterioration since then is in equity: foreigners own more US shares and companies, and those have risen with the US market. Equity is never repaid, and if US prices fall, foreigners take the loss. From 2010 to 2024 the US ran $8.2tn of current-account deficits, but its net position fell by $24.3tn, so about two-thirds came from prices, exchange rates and data revisions.</p>
+  <p><b>The cushion has gone.</b> In every year from 1929 to 2023 the US earned more on its foreign assets than it paid on its liabilities, typically about 0.6% of GDP. The margin turned slightly negative in 2024 and 2025. Federal interest paid to foreigners has risen to about 1% of GDP, while foreigners' share of federal debt has fallen from about a third in 2015 to about a quarter.</p>
+  <p><b>Where it meets the scores.</b> US debt is in dollars, so the US can't be forced to default the way a borrower in another currency can. The risk to holders is inflation, taxes on foreign holders or controls, which is what FC measures. Sterling is the precedent: Britain became a debtor in two wars, and its FC breaches from 1939 to 1958 (blocked balances, the failed return to convertibility in 1947, the 1949 devaluation) were a debtor managing what it owed foreigners. The 2025 proposal to tax foreign holders (Section 899, dropped from that year's tax bill) shows the same pressure. A large debt doesn't disqualify the dollar, but it raises the temptation to breach FC.</p>
+  <p><b>The challengers.</b> The euro area is roughly balanced (+6%). The big creditors, Japan (+83%), Germany (+71%) and Switzerland (+113%, not charted), have small reserve shares or currencies their central banks didn't want widely held. China (+17%) keeps its capital account closed. None combines a creditor position with an open, deep market.</p>
+</section>
+
+<section>
+  <h2>The components</h2>
+  <p class="muted prose">Darker means a higher barrier for a foreign holder (0 = none, 10 = maximum). Blank cells fall outside an issuer's window.</p>
+  <div class="panel"><div class="chartbox" id="heat"></div></div>
+</section>
+
+<section class="prose">
+  <h2>Europe's case</h2>
+  <p>Europe has held the second reserve currency for a century and a half: the franc and mark before 1914, the mark in the 1970s–90s, the euro since 1999. On these scores it was often the best-run issuer. West Germany scored 7.8–9.0 from 1960 to 1998, above the US at every point. Yet the mark peaked at about 17% of reserves. Germany was about a quarter of US size, and the Bundesbank discouraged foreign holdings.</p>
+  <p>The euro solved the size problem: in 2000 the euro area was about four-fifths of US size. It then lost ground in two ways. Its share of world GDP fell from 16.7% to 10.6%. Its foreign-creditor score worsened from 0.5 to 4.5, through the forced Greek restructuring (2012), the Cyprus bail-in and capital controls (2013), and holding most of Russia's frozen reserves (2022). The euro's reserve share rose from 18% to 28% by 2009 and has been about 20% since 2015.</p>
+  <p>The rubric scores how an issuer treats holders, not how much safe paper it issues. The euro's main handicap, the lack of a single safe asset backed by a fiscal union, sits outside the scores. That's the main reason it ranks above the dollar here but still holds a third as much in reserves.</p>
+</section>
+
+<section class="prose">
+  <h2>Before the guilder</h2>
+  <p>Coins have crossed borders for 2,500 years, but a coin is a different thing from a reserve currency. A merchant who held gold ducats held metal, not a promise. Venice could not freeze them, block them or tax them once they were in his chest. The issuer's courts mattered little, its mint mattered a great deal, and the standard way to cheat holders was to put less metal in the coin. The scores on this page rate promises, so they start where bank money and public debt became things that foreigners held. This section is not scored.</p>
+  <p>The economic historian Carlo Cipolla found three things in common among the great medieval coins: a high value per coin, a weight and fineness that did not change, and an issuer that was strong in trade. Dwyer and Lothian (2002) add that each coin lost its international role after it was debased. The first and third traits have their modern versions in size and market depth. The second is the ancestor of FC.</p>
+</section>
+
+<section>
+  <div class="panel"><div class="key" id="coinkey"></div><div class="chartbox" id="coins"></div></div>
+  <p class="small muted">Dates are when each was used across borders, and many are approximate, above all the ends. Faded means debased, or past its main use. The last two rows show only their leading periods, and the 1914–25 break in sterling's convertibility is not drawn.</p>
+</section>
+
+<section class="prose">
+  <p><b>Empires, to about 1250.</b> Mesopotamia paid in weighed silver in the third millennium BC, and Lydia struck the first coins in the late 7th century BC. Athens' silver came next, then Rome's denarius, which held about 98% silver before Nero and only a few per cent by the 260s. Constantine's gold solidus is the longest-lived money on the chart: 4.5 grams of gold, nearly unchanged from the 4th century to the mid-10th. A 6th-century traveller wrote that it was accepted "from end to end of the earth". The caliphate's dinar matched it from the 690s. Both were undone by war budgets and debasement. China took another path, with state paper money from 1024, but it was for use at home.</p>
+  <p><b>Florence and the Medici.</b> Florence and Genoa brought gold coinage back to western Europe in 1252. The florin held about 3.5 grams of gold until 1533, while every other currency Dwyer and Lothian tabulate fell against it. Florence had no empire. Its power was its bankers, whose bills of exchange let money move across Europe without moving coin. The Medici bank (1397–1494) ran branches from London to Rome and held the Pope's deposits: about 100,000 florins in Rome in 1427, four times the bank's own capital of about 25,000. Its weakness was sovereign lending. Loans to Edward IV and Charles the Bold helped sink the London and Bruges branches in 1478, at a cost of about 51,500 and 70,000 florins. A century earlier the Bardi and Peruzzi had failed after lending to Edward III, though Hunt (1990) shows that the loans were smaller than the chroniclers claimed. The Medici were a bank, not an issuer, so nothing they owned could become a reserve asset for states.</p>
+  <p><b>Venice, the closest ancestor.</b> Venice had every piece of a modern reserve centre, but never joined them up. The ducat kept its gold content from 1284 to the end of the republic in 1797, and replaced the florin as the leading coin in the 15th century. From 1262 its public debt was one perpetual fund paying 5%, with shares that traded. Foreigners wanted it, but needed an act of the Council to buy. Interest was suspended in 1379–81 during the war with Genoa, and the fund defaulted in the war of Ferrara a century later. Its public bank, the Banco di Rialto, came in 1587. So foreigners trusted the coin freely, and the debt only by permission and not always wisely. On this page's terms the ducat was near-perfect, and the debt had a poor FC record.</p>
+  <p><b>Genoa and Spain: coin and promise part company.</b> Spanish silver made the piece of eight the first world money, used from the Americas to China and legal tender in the US until 1857. Genoa's bankers financed the king who minted it and cleared his payments at their exchange fairs. Philip II stopped payments to them four times between the 1550s and 1596. After 1575 bankers took write-downs of 30–58%. Over the same years his silver coin circulated everywhere. A ruler could default on his debt and keep a trusted coin, because the two were separate. Once reserves became the promise itself, that stopped being possible.</p>
+  <p><b>What Amsterdam changed.</b> The Bank of Amsterdam (1609) copied the Rialto bank, as Roberds and Velde document, and then went further. Merchants across Europe settled in its ledger money rather than in coin, and trust moved from the metal to the institution. From there the steps are the ones on this page: a bank's books, then a state's debt convertible into gold (sterling, and the dollar until 1971), then a state's debt alone. At each step the money became easier to use and to expand, and the holder relied more on how the issuer behaved.</p>
+  <div class="scroll"><table class="spec ages">
+    <tr><th>Age</th><th>What the holder held</th><th>Who had to be trusted</th><th>How holders lost</th></tr>
+    <tr><td>Weighed silver</td><td>Metal</td><td>The scales</td><td>False weight, theft</td></tr>
+    <tr><td>Imperial coin</td><td>Stamped metal</td><td>The mint</td><td>Debasement</td></tr>
+    <tr><td>Italian cities</td><td>Coin, and bills on bankers</td><td>The mint, and the bankers</td><td>Bank failure after sovereign default</td></tr>
+    <tr><td>Amsterdam</td><td>A balance in a public bank</td><td>The bank and its city</td><td>Secret lending by the bank, then closure</td></tr>
+    <tr><td>Sterling and dollar to 1971</td><td>State debt payable in gold</td><td>The treasury and central bank</td><td>Suspension, blocked balances, devaluation</td></tr>
+    <tr><td>Dollar and euro now</td><td>State debt</td><td>The whole state: law, budget, foreign policy</td><td>Inflation, freezes, controls</td></tr>
+  </table></div>
+</section>
+
+<section class="prose">
+  <h2>Gold</h2>
+  <p>Gold is the one reserve asset here with no issuer. It has no O2, G2 or FC score because nobody owes it, and that is its appeal. It also runs through the whole story: the coins above were gold or silver, sterling led as a claim on gold, and so did the dollar until 1971. Since then it has stayed in the vaults without a formal role. It can't be scored, but it can't be left out either.</p>
+</section>
+
+<section>
+  <div class="duo" style="margin-top:0">
+    <div class="panel"><div class="key" id="goldkey"></div><div class="chartbox" id="gold"></div></div>
+    <div class="panel"><div class="key" id="goldpkey"></div><div class="chartbox" id="goldp"></div></div>
+  </div>
+  <p class="small muted">Left: our calculation from Lane &amp; Milesi-Ferretti, gold at market value over gold plus FX reserves, all countries in the file. It leaves out the ECB, IMF and BIS and has fewer countries in early years, so it runs below the ECB's figure. Hollow markers are the ECB's own numbers and are not joined to the line. Right: ECB (June 2026); the bars are not the whole of reserves. Other dollar assets are not shown.</p>
+</section>
+
+<section class="prose">
+  <p><b>The share is mostly the price.</b> On the ECB's figures gold was 27% of official reserves at the end of 2025, above US Treasuries at 22% and the euro at 15%. At end-2023 gold prices it would be 16%, level with the euro and well below Treasuries at 26%. The long line says the same: 58% in 1980 after a price spike, 8% in 2015, and 17% in 2024. Central banks held 36,000 tonnes in 2024, against a peak of 38,000 in 1965, when reserves were a fraction of today's. The dollar is still the largest reserve asset: its 57% of currency reserves works out at about 41% once gold is included.</p>
+  <p><b>But the buying is real, and FC explains part of it.</b> Central banks bought over 1,000 tonnes a year in 2022–24, after Russia's reserves were frozen, and about 850 in 2025. The World Gold Council estimates 675 tonnes for the first nine months of 2026, up 6% on a year earlier. Arslanalp, Eichengreen and Simpson-Bell (2023) find that sanctions by the main issuers go with higher gold shares, and that the large diversifiers are all emerging markets. The ECB finds that bigger buyers tend to face more external conflict risk. Some buying is for diversification and some is price momentum.</p>
+  <p><b>Gold has a custodian, and custody brings FC back.</b> Gold stored abroad depends on the host. In March 1939, days after the German occupation, gold that the Czechoslovak central bank held in London through the BIS was moved to the Reichsbank's account. Venezuela's gold has been held at the Bank of England since 2019 in a dispute over which government the UK recognises. In both cases the outcome turned on decisions the owner did not control, which is the risk FC measures. Only gold at home escapes it, and gold at home is harder to use.</p>
+  <p><b>Why it isn't the successor.</b> The ECB lists the limits: the price is volatile, it pays nothing, it costs money to store, and supply doesn't respond when the world wants more reserves. It is also not what trade is invoiced in or what banks settle in. It does work as a last line of defence: Türkiye sold or lent about 130 tonnes after the Middle East war began. So rising gold doesn't point to a new leading currency. It shows holders moving some savings out of promises altogether because no issuer qualifies on both suitability and size. That is the pre-guilder answer: hold the metal.</p>
+</section>
+
+<section class="prose">
+  <h2>Method</h2>
+  <h3>Foreign creditors (FC)</h3>
+  <p>How the issuer treats foreigners who hold its money and debt. It is scored on fixed anchors, kept separate from the State and Market indices, and none of those indices change.</p>
+  <div class="scroll"><table class="spec">
+    <tr><th>Score</th><th>Treatment of foreign holders</th></tr>
+    <tr><td>0</td><td>Fully convertible, no discrimination, foreign official assets never frozen</td></tr>
+    <tr><td>2</td><td>Targeted sanctions on individuals or small states</td></tr>
+    <tr><td>4</td><td>Capital controls affecting foreigners, freezes of a major state's assets, or devaluation of a gold peg</td></tr>
+    <tr><td>6</td><td>Broad inconvertibility for foreigners, blocked balances, or forced restructuring of foreign-held debt</td></tr>
+    <tr><td>8</td><td>Repudiation of foreign debt or expropriation of foreign property</td></tr>
+    <tr><td>10</td><td>Total repudiation and confiscation</td></tr>
+  </table></div>
+  <p><b>Timing.</b> Measures in force are scored at mid-year, as on the main page. A one-off breach, such as a devaluation, default, freeze or seizure, counts at the first five-year point after it. It stays until a later event moves the score.</p>
+  <h3>Suitability</h3>
+  <div class="formula">Suitability = 10 − (O2 + G2 + FC) ÷ 3</div>
+  <p style="margin-top:12px">O2 (allocation) and G2 (rule of law) use the main page's anchors. The other State and Market components (ownership, fiscal size, elections, civil liberty) are left out, because the dollar rose while Jim Crow still applied. Size is shown beside suitability, not combined with it: the history shows both are needed, and combining them would hide which one is missing.</p>
+  <h3>Issuers and windows</h3>
+  <p>Each issuer is scored only while its currency was a contender: Netherlands 1700–1815, France and Germany 1870–1998 (West Germany 1950–90), euro area from 1999. The UK runs from 1700, the US, Russia and China from 1800. Euro-area allocation and rule of law are GDP-weighted averages of Germany, France, Italy and Spain, about three-quarters of its output. Its FC is scored at euro-area level, because freezes and the ECB are decided jointly. Issuers are never chained into one "Europe" line.</p>
+  <h3>Limits</h3>
+  <p>Two clear handovers are not a statistical test. Gold and the coins before the guilder are described but not scored, because neither is a promise by an issuer. The scores leave out things that matter: market depth, the supply of safe assets, central-bank willingness (the Bundesbank, Japan), network effects and military power. The external position is shown separately above, not scored. Its pre-1970 points are published estimates, and the 2024 US level differs by about $5tn between data vintages. The 1899/1913 shares are E&amp;F's reading of Lindert. The 1947–94 shares are digitised from a chart, accurate to about 0.3 points.</p>
+</section>
+
+<section>
+  <h2>Foreign-creditor events</h2>
+  <div class="evlist" id="evlist"></div>
+</section>
+
+<footer>
+  <span><b>Edinburgh Financial Analytics</b> · Reserve Currencies, 1700–2026 · November 2026 · companion to <a href="index.html">State and Market</a></span>
+  <span>Sources: EFA scoring; IMF COFER; BIS Triennial Survey; Lane &amp; Milesi-Ferretti, External Wealth of Nations; BEA via FRED; Feinstein (1972); Lewis (1938) via Eichengreen (1989); ECB, International role of the euro (2025, 2026); World Gold Council; Arslanalp, Eichengreen &amp; Simpson-Bell (2023); Dwyer &amp; Lothian (2002); Roberds &amp; Velde (2014); Drelichman &amp; Voth (2011); Hunt (1990); Eichengreen &amp; Flandreau (2009); Eichengreen, Chiţu &amp; Mehl (2016); Lindert (1969); Maddison Project Database 2023; Maddison (2001)</span>
+</footer>
+</div>
+
+<script>
+const B = {"years":[1700,1705,1710,1715,1720,1725,1730,1735,1740,1745,1750,1755,1760,1765,1770,1775,1780,1785,1790,1795,1800,1805,1810,1815,1820,1825,1830,1835,1840,1845,1850,1855,1860,1865,1870,1875,1880,1885,1890,1895,1900,1905,1910,1915,1920,1925,1930,1935,1940,1945,1950,1955,1960,1965,1970,1975,1980,1985,1990,1995,2000,2005,2010,2015,2020,2025],"names":{"nl":"Netherlands","uk":"UK","us":"US","ru":"Russia","cn":"China","fr":"France","de":"Germany","ea":"Euro area"},"currency":{"nl":"guilder","uk":"sterling","us":"dollar","ru":"rouble","cn":"yuan","fr":"franc","de":"mark","ea":"euro"},"windows":{"nl":[1700,1815],"uk":[1700,2026],"us":[1800,2026],"ru":[1800,2026],"cn":[1800,2026],"fr":[1870,1998],"de":[1870,1998],"ea":[1999,2026]},"issuers":{"nl":[{"y":1700,"O2":2,"G2":2,"FC":0,"S":8.67,"prov":false},{"y":1705,"O2":2,"G2":2,"FC":0,"S":8.67,"prov":false},{"y":1710,"O2":2,"G2":2,"FC":0,"S":8.67,"prov":false},{"y":1715,"O2":2,"G2":2,"FC":0,"S":8.67,"prov":false},{"y":1720,"O2":2,"G2":2,"FC":0,"S":8.67,"prov":false},{"y":1725,"O2":2,"G2":2,"FC":0,"S":8.67,"prov":false},{"y":1730,"O2":2,"G2":2,"FC":0,"S":8.67,"prov":false},{"y":1735,"O2":2,"G2":2,"FC":0,"S":8.67,"prov":false},{"y":1740,"O2":2,"G2":2,"FC":0,"S":8.67,"prov":false},{"y":1745,"O2":2,"G2":2,"FC":0,"S":8.67,"prov":false},{"y":1750,"O2":2,"G2":2,"FC":0,"S":8.67,"prov":false},{"y":1755,"O2":2,"G2":2,"FC":0,"S":8.67,"prov":false},{"y":1760,"O2":2,"G2":2,"FC":0,"S":8.67,"prov":false},{"y":1765,"O2":2,"G2":2,"FC":0,"S":8.67,"prov":false},{"y":1770,"O2":2,"G2":2,"FC":0,"S":8.67,"prov":false},{"y":1775,"O2":2,"G2":2,"FC":0,"S":8.67,"prov":false},{"y":1780,"O2":2.5,"G2":2,"FC":0,"S":8.5,"prov":false},{"y":1785,"O2":2.5,"G2":2,"FC":1,"S":8.17,"prov":false},{"y":1790,"O2":2.5,"G2":3,"FC":1,"S":7.83,"prov":false},{"y":1795,"O2":3.5,"G2":3.5,"FC":6,"S":5.67,"prov":false},{"y":1800,"O2":3.5,"G2":3,"FC":4,"S":6.5,"prov":false},{"y":1805,"O2":5,"G2":3.5,"FC":4,"S":5.83,"prov":false},{"y":1810,"O2":5.5,"G2":4.5,"FC":7,"S":4.33,"prov":false},{"y":1815,"O2":3,"G2":2.5,"FC":5,"S":6.5,"prov":false}],"uk":[{"y":1700,"O2":3,"G2":3,"FC":0,"S":8.0,"prov":false},{"y":1705,"O2":3,"G2":2.5,"FC":0,"S":8.17,"prov":false},{"y":1710,"O2":3,"G2":2.5,"FC":0,"S":8.17,"prov":false},{"y":1715,"O2":3,"G2":2.5,"FC":0,"S":8.17,"prov":false},{"y":1720,"O2":3,"G2":2.5,"FC":0,"S":8.17,"prov":false},{"y":1725,"O2":3,"G2":2.5,"FC":0,"S":8.17,"prov":false},{"y":1730,"O2":3,"G2":2.5,"FC":0,"S":8.17,"prov":false},{"y":1735,"O2":3,"G2":2.5,"FC":0,"S":8.17,"prov":false},{"y":1740,"O2":3,"G2":2.5,"FC":0,"S":8.17,"prov":false},{"y":1745,"O2":3,"G2":2.5,"FC":0,"S":8.17,"prov":false},{"y":1750,"O2":3,"G2":2.5,"FC":0,"S":8.17,"prov":false},{"y":1755,"O2":3,"G2":2.5,"FC":0,"S":8.17,"prov":false},{"y":1760,"O2":3,"G2":2.5,"FC":0,"S":8.17,"prov":false},{"y":1765,"O2":3,"G2":2.5,"FC":0,"S":8.17,"prov":false},{"y":1770,"O2":3,"G2":2.5,"FC":0,"S":8.17,"prov":false},{"y":1775,"O2":3,"G2":2.5,"FC":0,"S":8.17,"prov":false},{"y":1780,"O2":3,"G2":2.5,"FC":0,"S":8.17,"prov":false},{"y":1785,"O2":3,"G2":2.5,"FC":0,"S":8.17,"prov":false},{"y":1790,"O2":3,"G2":2.5,"FC":0,"S":8.17,"prov":false},{"y":1795,"O2":3,"G2":2.5,"FC":0,"S":8.17,"prov":false},{"y":1800,"O2":3.5,"G2":2.5,"FC":4,"S":6.67,"prov":false},{"y":1805,"O2":3.5,"G2":2.5,"FC":4,"S":6.67,"prov":false},{"y":1810,"O2":3.5,"G2":2.5,"FC":4,"S":6.67,"prov":false},{"y":1815,"O2":3,"G2":2,"FC":4,"S":7.0,"prov":false},{"y":1820,"O2":2.5,"G2":2,"FC":3,"S":7.5,"prov":false},{"y":1825,"O2":2.5,"G2":1.5,"FC":0,"S":8.67,"prov":false},{"y":1830,"O2":2.5,"G2":1.5,"FC":0,"S":8.67,"prov":false},{"y":1835,"O2":2,"G2":1.5,"FC":0,"S":8.83,"prov":false},{"y":1840,"O2":2,"G2":1.5,"FC":0,"S":8.83,"prov":false},{"y":1845,"O2":2,"G2":1.5,"FC":0,"S":8.83,"prov":false},{"y":1850,"O2":1,"G2":1,"FC":0,"S":9.33,"prov":false},{"y":1855,"O2":1,"G2":1,"FC":0,"S":9.33,"prov":false},{"y":1860,"O2":1,"G2":1,"FC":0,"S":9.33,"prov":false},{"y":1865,"O2":1,"G2":1,"FC":0,"S":9.33,"prov":false},{"y":1870,"O2":1,"G2":1,"FC":0,"S":9.33,"prov":false},{"y":1875,"O2":1,"G2":1,"FC":0,"S":9.33,"prov":false},{"y":1880,"O2":1,"G2":0.5,"FC":0,"S":9.5,"prov":false},{"y":1885,"O2":1,"G2":0.5,"FC":0,"S":9.5,"prov":false},{"y":1890,"O2":1,"G2":0.5,"FC":0,"S":9.5,"prov":false},{"y":1895,"O2":1,"G2":0.5,"FC":0,"S":9.5,"prov":false},{"y":1900,"O2":1,"G2":0.5,"FC":0,"S":9.5,"prov":false},{"y":1905,"O2":1,"G2":0.5,"FC":0,"S":9.5,"prov":false},{"y":1910,"O2":1,"G2":0.5,"FC":0,"S":9.5,"prov":false},{"y":1915,"O2":5,"G2":2,"FC":4,"S":6.33,"prov":false},{"y":1920,"O2":2.5,"G2":1,"FC":4,"S":7.5,"prov":false},{"y":1925,"O2":2,"G2":0.5,"FC":1,"S":8.83,"prov":false},{"y":1930,"O2":2,"G2":0.5,"FC":1,"S":8.83,"prov":false},{"y":1935,"O2":3,"G2":0.5,"FC":4,"S":7.5,"prov":false},{"y":1940,"O2":6.5,"G2":2,"FC":6,"S":5.17,"prov":false},{"y":1945,"O2":7,"G2":2,"FC":6,"S":5.0,"prov":false},{"y":1950,"O2":5,"G2":0.5,"FC":6,"S":6.17,"prov":false},{"y":1955,"O2":3.5,"G2":0.5,"FC":5,"S":7.0,"prov":false},{"y":1960,"O2":3,"G2":0.5,"FC":4,"S":7.5,"prov":false},{"y":1965,"O2":3.5,"G2":0.5,"FC":4,"S":7.33,"prov":false},{"y":1970,"O2":3.5,"G2":0.5,"FC":4.5,"S":7.17,"prov":false},{"y":1975,"O2":4.5,"G2":1,"FC":4.5,"S":6.67,"prov":false},{"y":1980,"O2":2.5,"G2":0.5,"FC":1,"S":8.67,"prov":false},{"y":1985,"O2":2,"G2":0.5,"FC":2,"S":8.5,"prov":false},{"y":1990,"O2":1.5,"G2":0.5,"FC":1,"S":9.0,"prov":false},{"y":1995,"O2":1.5,"G2":0.5,"FC":3,"S":8.33,"prov":false},{"y":2000,"O2":1.5,"G2":0.5,"FC":2,"S":8.67,"prov":false},{"y":2005,"O2":1.5,"G2":1,"FC":2,"S":8.5,"prov":false},{"y":2010,"O2":2,"G2":1,"FC":2,"S":8.33,"prov":false},{"y":2015,"O2":2,"G2":1,"FC":2.5,"S":8.17,"prov":false},{"y":2020,"O2":3,"G2":1,"FC":2.5,"S":7.83,"prov":false},{"y":2025,"O2":2,"G2":1,"FC":4,"S":7.67,"prov":false},{"y":2026,"O2":2,"G2":1,"FC":4,"S":7.67,"prov":true}],"us":[{"y":1800,"O2":2.5,"G2":3,"FC":0,"S":8.17,"prov":false},{"y":1805,"O2":2.5,"G2":3,"FC":0,"S":8.17,"prov":false},{"y":1810,"O2":3,"G2":3,"FC":0,"S":8.0,"prov":false},{"y":1815,"O2":2.5,"G2":3,"FC":2,"S":7.5,"prov":false},{"y":1820,"O2":2.5,"G2":3,"FC":0,"S":8.17,"prov":false},{"y":1825,"O2":2.5,"G2":3,"FC":0,"S":8.17,"prov":false},{"y":1830,"O2":3,"G2":3,"FC":0,"S":8.0,"prov":false},{"y":1835,"O2":2,"G2":3,"FC":0,"S":8.33,"prov":false},{"y":1840,"O2":1.5,"G2":3,"FC":0,"S":8.5,"prov":false},{"y":1845,"O2":1.5,"G2":3,"FC":4,"S":7.17,"prov":false},{"y":1850,"O2":1.5,"G2":3,"FC":2,"S":7.83,"prov":false},{"y":1855,"O2":1.5,"G2":3,"FC":0,"S":8.5,"prov":false},{"y":1860,"O2":1.5,"G2":3,"FC":0,"S":8.5,"prov":false},{"y":1865,"O2":3,"G2":2,"FC":4,"S":7.0,"prov":false},{"y":1870,"O2":2.5,"G2":2,"FC":4,"S":7.17,"prov":false},{"y":1875,"O2":2.5,"G2":2,"FC":4,"S":7.17,"prov":false},{"y":1880,"O2":2.5,"G2":2,"FC":0,"S":8.5,"prov":false},{"y":1885,"O2":2.5,"G2":2,"FC":0,"S":8.5,"prov":false},{"y":1890,"O2":2.5,"G2":2,"FC":0,"S":8.5,"prov":false},{"y":1895,"O2":2.5,"G2":2,"FC":1,"S":8.17,"prov":false},{"y":1900,"O2":2.5,"G2":2,"FC":0,"S":8.5,"prov":false},{"y":1905,"O2":2.5,"G2":2,"FC":0,"S":8.5,"prov":false},{"y":1910,"O2":2.5,"G2":2,"FC":0,"S":8.5,"prov":false},{"y":1915,"O2":2.5,"G2":2,"FC":0,"S":8.5,"prov":false},{"y":1920,"O2":2.5,"G2":2,"FC":5,"S":6.83,"prov":false},{"y":1925,"O2":2.5,"G2":2,"FC":3,"S":7.5,"prov":false},{"y":1930,"O2":3,"G2":2,"FC":1,"S":8.0,"prov":false},{"y":1935,"O2":4.5,"G2":2,"FC":6,"S":5.83,"prov":false},{"y":1940,"O2":3.5,"G2":2,"FC":4,"S":6.83,"prov":false},{"y":1945,"O2":6,"G2":2,"FC":5,"S":5.67,"prov":false},{"y":1950,"O2":3,"G2":1.5,"FC":3,"S":7.5,"prov":false},{"y":1955,"O2":2.5,"G2":1.5,"FC":3.5,"S":7.5,"prov":false},{"y":1960,"O2":2.5,"G2":1.5,"FC":2.5,"S":7.83,"prov":false},{"y":1965,"O2":2.5,"G2":1.5,"FC":4,"S":7.33,"prov":false},{"y":1970,"O2":2.5,"G2":1,"FC":4,"S":7.5,"prov":false},{"y":1975,"O2":3.5,"G2":1,"FC":5,"S":6.83,"prov":false},{"y":1980,"O2":3,"G2":1,"FC":3,"S":7.67,"prov":false},{"y":1985,"O2":2,"G2":1,"FC":2,"S":8.33,"prov":false},{"y":1990,"O2":2,"G2":1,"FC":2,"S":8.33,"prov":false},{"y":1995,"O2":2,"G2":1,"FC":2,"S":8.33,"prov":false},{"y":2000,"O2":1.5,"G2":0.5,"FC":2,"S":8.67,"prov":false},{"y":2005,"O2":1.5,"G2":1,"FC":2,"S":8.5,"prov":false},{"y":2010,"O2":2.5,"G2":1,"FC":2,"S":8.17,"prov":false},{"y":2015,"O2":2,"G2":1,"FC":2.5,"S":8.17,"prov":false},{"y":2020,"O2":3,"G2":1,"FC":3,"S":7.67,"prov":false},{"y":2025,"O2":3.5,"G2":2,"FC":4,"S":6.83,"prov":false},{"y":2026,"O2":3.5,"G2":2,"FC":4,"S":6.83,"prov":true}],"ru":[{"y":1800,"O2":5.5,"G2":7,"FC":4,"S":4.5,"prov":false},{"y":1805,"O2":5.5,"G2":7,"FC":4,"S":4.5,"prov":false},{"y":1810,"O2":5.5,"G2":7,"FC":4,"S":4.5,"prov":false},{"y":1815,"O2":5.5,"G2":7,"FC":4,"S":4.5,"prov":false},{"y":1820,"O2":5.5,"G2":7,"FC":4,"S":4.5,"prov":false},{"y":1825,"O2":5.5,"G2":7,"FC":4,"S":4.5,"prov":false},{"y":1830,"O2":5.5,"G2":7,"FC":4,"S":4.5,"prov":false},{"y":1835,"O2":5.5,"G2":7,"FC":4,"S":4.5,"prov":false},{"y":1840,"O2":5.5,"G2":7,"FC":2,"S":5.17,"prov":false},{"y":1845,"O2":5.5,"G2":7,"FC":1,"S":5.5,"prov":false},{"y":1850,"O2":5.5,"G2":7,"FC":1,"S":5.5,"prov":false},{"y":1855,"O2":5.5,"G2":7,"FC":4,"S":4.5,"prov":false},{"y":1860,"O2":5.5,"G2":7,"FC":4,"S":4.5,"prov":false},{"y":1865,"O2":4,"G2":5,"FC":4,"S":5.67,"prov":false},{"y":1870,"O2":4,"G2":5,"FC":4,"S":5.67,"prov":false},{"y":1875,"O2":4,"G2":5,"FC":4,"S":5.67,"prov":false},{"y":1880,"O2":4,"G2":5,"FC":4,"S":5.67,"prov":false},{"y":1885,"O2":4,"G2":6,"FC":4,"S":5.33,"prov":false},{"y":1890,"O2":4,"G2":6,"FC":4,"S":5.33,"prov":false},{"y":1895,"O2":4,"G2":6,"FC":3,"S":5.67,"prov":false},{"y":1900,"O2":3.5,"G2":6,"FC":0.5,"S":6.67,"prov":false},{"y":1905,"O2":3.5,"G2":5.5,"FC":1,"S":6.67,"prov":false},{"y":1910,"O2":3.5,"G2":5.5,"FC":1,"S":6.67,"prov":false},{"y":1915,"O2":5,"G2":6,"FC":5,"S":4.67,"prov":false},{"y":1920,"O2":9.5,"G2":9.5,"FC":10,"S":0.33,"prov":false},{"y":1925,"O2":5,"G2":8,"FC":9,"S":2.67,"prov":false},{"y":1930,"O2":9,"G2":9,"FC":9,"S":1.0,"prov":false},{"y":1935,"O2":9.5,"G2":10,"FC":9,"S":0.5,"prov":false},{"y":1940,"O2":10,"G2":10,"FC":9,"S":0.33,"prov":false},{"y":1945,"O2":10,"G2":9.5,"FC":9,"S":0.5,"prov":false},{"y":1950,"O2":9.5,"G2":10,"FC":9,"S":0.5,"prov":false},{"y":1955,"O2":9.5,"G2":8.5,"FC":9,"S":1.0,"prov":false},{"y":1960,"O2":9,"G2":8,"FC":9,"S":1.33,"prov":false},{"y":1965,"O2":9,"G2":8,"FC":9,"S":1.33,"prov":false},{"y":1970,"O2":9,"G2":8,"FC":9,"S":1.33,"prov":false},{"y":1975,"O2":9,"G2":8,"FC":9,"S":1.33,"prov":false},{"y":1980,"O2":9,"G2":8,"FC":9,"S":1.33,"prov":false},{"y":1985,"O2":9,"G2":8,"FC":9,"S":1.33,"prov":false},{"y":1990,"O2":7.5,"G2":6,"FC":8,"S":2.83,"prov":false},{"y":1995,"O2":3.5,"G2":5,"FC":6,"S":5.17,"prov":false},{"y":2000,"O2":3.5,"G2":5.5,"FC":7,"S":4.67,"prov":false},{"y":2005,"O2":3.5,"G2":6.5,"FC":4,"S":5.33,"prov":false},{"y":2010,"O2":4,"G2":7,"FC":3,"S":5.33,"prov":false},{"y":2015,"O2":4.5,"G2":7.5,"FC":3.5,"S":4.83,"prov":false},{"y":2020,"O2":4.5,"G2":8,"FC":3.5,"S":4.67,"prov":false},{"y":2025,"O2":6,"G2":8.5,"FC":8,"S":2.5,"prov":false},{"y":2026,"O2":6,"G2":8.5,"FC":8,"S":2.5,"prov":true}],"cn":[{"y":1800,"O2":4,"G2":7,"FC":5,"S":4.67,"prov":false},{"y":1805,"O2":4,"G2":7,"FC":5,"S":4.67,"prov":false},{"y":1810,"O2":4,"G2":7,"FC":5,"S":4.67,"prov":false},{"y":1815,"O2":4,"G2":7,"FC":5,"S":4.67,"prov":false},{"y":1820,"O2":4,"G2":7,"FC":5,"S":4.67,"prov":false},{"y":1825,"O2":4,"G2":7,"FC":5,"S":4.67,"prov":false},{"y":1830,"O2":4,"G2":7,"FC":5,"S":4.67,"prov":false},{"y":1835,"O2":4,"G2":7,"FC":5,"S":4.67,"prov":false},{"y":1840,"O2":4,"G2":7,"FC":5,"S":4.67,"prov":false},{"y":1845,"O2":3,"G2":7,"FC":3,"S":5.67,"prov":false},{"y":1850,"O2":3,"G2":7.5,"FC":3,"S":5.5,"prov":false},{"y":1855,"O2":3,"G2":7.5,"FC":3,"S":5.5,"prov":false},{"y":1860,"O2":3,"G2":7.5,"FC":3,"S":5.5,"prov":false},{"y":1865,"O2":3,"G2":7.5,"FC":3,"S":5.5,"prov":false},{"y":1870,"O2":3,"G2":7.5,"FC":3,"S":5.5,"prov":false},{"y":1875,"O2":3,"G2":7.5,"FC":3,"S":5.5,"prov":false},{"y":1880,"O2":3,"G2":7.5,"FC":3,"S":5.5,"prov":false},{"y":1885,"O2":3,"G2":7.5,"FC":3,"S":5.5,"prov":false},{"y":1890,"O2":3,"G2":7.5,"FC":3,"S":5.5,"prov":false},{"y":1895,"O2":3,"G2":7.5,"FC":2,"S":5.83,"prov":false},{"y":1900,"O2":3,"G2":7.5,"FC":2,"S":5.83,"prov":false},{"y":1905,"O2":3,"G2":7.5,"FC":2,"S":5.83,"prov":false},{"y":1910,"O2":3,"G2":7,"FC":2,"S":6.0,"prov":false},{"y":1915,"O2":3,"G2":7.5,"FC":2,"S":5.83,"prov":false},{"y":1920,"O2":3,"G2":8,"FC":3,"S":5.33,"prov":false},{"y":1925,"O2":3,"G2":8,"FC":5,"S":4.67,"prov":false},{"y":1930,"O2":3.5,"G2":7.5,"FC":5,"S":4.67,"prov":false},{"y":1935,"O2":4,"G2":7.5,"FC":5,"S":4.5,"prov":false},{"y":1940,"O2":6,"G2":8.5,"FC":6,"S":3.17,"prov":false},{"y":1945,"O2":6.5,"G2":8.5,"FC":6,"S":3.0,"prov":false},{"y":1950,"O2":6.5,"G2":9.5,"FC":9,"S":1.67,"prov":false},{"y":1955,"O2":8,"G2":9,"FC":10,"S":1.0,"prov":false},{"y":1960,"O2":10,"G2":9.5,"FC":9,"S":0.5,"prov":false},{"y":1965,"O2":9,"G2":9,"FC":9,"S":1.0,"prov":false},{"y":1970,"O2":9.5,"G2":10,"FC":9,"S":0.5,"prov":false},{"y":1975,"O2":9.5,"G2":9.5,"FC":9,"S":0.67,"prov":false},{"y":1980,"O2":8.5,"G2":8,"FC":8,"S":1.83,"prov":false},{"y":1985,"O2":7,"G2":7,"FC":7,"S":3.0,"prov":false},{"y":1990,"O2":6,"G2":8,"FC":7,"S":3.0,"prov":false},{"y":1995,"O2":5,"G2":7.5,"FC":6,"S":3.83,"prov":false},{"y":2000,"O2":4.5,"G2":7.5,"FC":6,"S":4.0,"prov":false},{"y":2005,"O2":4,"G2":7,"FC":5.5,"S":4.5,"prov":false},{"y":2010,"O2":4.5,"G2":7.5,"FC":5.5,"S":4.17,"prov":false},{"y":2015,"O2":4.5,"G2":8,"FC":5,"S":4.17,"prov":false},{"y":2020,"O2":5,"G2":8.5,"FC":5.5,"S":3.67,"prov":false},{"y":2025,"O2":5,"G2":8.5,"FC":5.5,"S":3.67,"prov":false},{"y":2026,"O2":5,"G2":8.5,"FC":5.5,"S":3.67,"prov":true}],"fr":[{"y":1870,"O2":3,"G2":4,"FC":4,"S":6.33,"prov":false},{"y":1875,"O2":2,"G2":3,"FC":2,"S":7.67,"prov":false},{"y":1880,"O2":2,"G2":2,"FC":0,"S":8.67,"prov":false},{"y":1885,"O2":2,"G2":2,"FC":0.5,"S":8.5,"prov":false},{"y":1890,"O2":2,"G2":2,"FC":0.5,"S":8.5,"prov":false},{"y":1895,"O2":3,"G2":2.5,"FC":0.5,"S":8.0,"prov":false},{"y":1900,"O2":3,"G2":2,"FC":0.5,"S":8.17,"prov":false},{"y":1905,"O2":3,"G2":2,"FC":0.5,"S":8.17,"prov":false},{"y":1910,"O2":3,"G2":2,"FC":0.5,"S":8.17,"prov":false},{"y":1915,"O2":6,"G2":3,"FC":5,"S":5.33,"prov":false},{"y":1920,"O2":4,"G2":2,"FC":5,"S":6.33,"prov":false},{"y":1925,"O2":3.5,"G2":2,"FC":5,"S":6.5,"prov":false},{"y":1930,"O2":3.5,"G2":2,"FC":3,"S":7.17,"prov":false},{"y":1935,"O2":4,"G2":2,"FC":1,"S":7.67,"prov":false},{"y":1940,"O2":6.5,"G2":6,"FC":6,"S":3.83,"prov":false},{"y":1945,"O2":7.5,"G2":4,"FC":8,"S":3.5,"prov":false},{"y":1950,"O2":5,"G2":2,"FC":6,"S":5.67,"prov":false},{"y":1955,"O2":4.5,"G2":2,"FC":5.5,"S":6.0,"prov":false},{"y":1960,"O2":4,"G2":3,"FC":5,"S":6.0,"prov":false},{"y":1965,"O2":4,"G2":2,"FC":3,"S":7.0,"prov":false},{"y":1970,"O2":4,"G2":2,"FC":5,"S":6.33,"prov":false},{"y":1975,"O2":4.5,"G2":2,"FC":4,"S":6.5,"prov":false},{"y":1980,"O2":4.5,"G2":2,"FC":4,"S":6.5,"prov":false},{"y":1985,"O2":4.5,"G2":1.5,"FC":5,"S":6.33,"prov":false},{"y":1990,"O2":3,"G2":1.5,"FC":2.5,"S":7.67,"prov":false},{"y":1995,"O2":2.5,"G2":1.5,"FC":1.5,"S":8.17,"prov":false}],"de":[{"y":1870,"O2":2,"G2":3,"FC":2,"S":7.67,"prov":false},{"y":1875,"O2":2,"G2":3.5,"FC":1,"S":7.83,"prov":false},{"y":1880,"O2":3,"G2":3.5,"FC":0,"S":7.83,"prov":false},{"y":1885,"O2":3,"G2":3.5,"FC":0,"S":7.83,"prov":false},{"y":1890,"O2":3,"G2":3,"FC":0,"S":8.0,"prov":false},{"y":1895,"O2":3,"G2":3,"FC":0,"S":8.0,"prov":false},{"y":1900,"O2":3,"G2":3,"FC":0,"S":8.0,"prov":false},{"y":1905,"O2":3,"G2":3,"FC":0,"S":8.0,"prov":false},{"y":1910,"O2":3,"G2":3,"FC":0,"S":8.0,"prov":false},{"y":1915,"O2":7,"G2":4,"FC":5,"S":4.67,"prov":false},{"y":1920,"O2":5,"G2":3.5,"FC":7,"S":4.83,"prov":false},{"y":1925,"O2":3.5,"G2":3,"FC":6,"S":5.83,"prov":false},{"y":1930,"O2":4,"G2":3.5,"FC":2,"S":6.83,"prov":false},{"y":1935,"O2":7,"G2":9,"FC":8,"S":2.0,"prov":false},{"y":1940,"O2":8,"G2":10,"FC":9,"S":1.0,"prov":false},{"y":1945,"O2":9,"G2":7,"FC":10,"S":1.33,"prov":false},{"y":1950,"O2":4,"G2":2.5,"FC":7,"S":5.5,"prov":false},{"y":1955,"O2":3,"G2":1.5,"FC":5.5,"S":6.67,"prov":false},{"y":1960,"O2":2,"G2":1.5,"FC":1,"S":8.5,"prov":false},{"y":1965,"O2":2,"G2":1.5,"FC":1,"S":8.5,"prov":false},{"y":1970,"O2":2,"G2":1,"FC":1,"S":8.67,"prov":false},{"y":1975,"O2":2.5,"G2":1,"FC":3,"S":7.83,"prov":false},{"y":1980,"O2":2,"G2":1,"FC":1,"S":8.67,"prov":false},{"y":1985,"O2":2,"G2":1,"FC":0.5,"S":8.83,"prov":false},{"y":1990,"O2":2,"G2":1,"FC":0.5,"S":8.83,"prov":false},{"y":1995,"O2":2,"G2":0.5,"FC":0.5,"S":9.0,"prov":false}],"ea":[{"y":2000,"O2":2.58,"G2":1.58,"FC":0.5,"S":8.45,"prov":false},{"y":2005,"O2":2.58,"G2":1.7,"FC":1,"S":8.24,"prov":false},{"y":2010,"O2":2.56,"G2":1.67,"FC":1.5,"S":8.09,"prov":false},{"y":2015,"O2":2.55,"G2":1.52,"FC":3,"S":7.65,"prov":false},{"y":2020,"O2":2.73,"G2":1.56,"FC":2.5,"S":7.74,"prov":false},{"y":2025,"O2":2.73,"G2":1.51,"FC":4.5,"S":7.09,"prov":false},{"y":2026,"O2":2.73,"G2":1.51,"FC":4.5,"S":7.09,"prov":true}]},"events":[[1781,"nl","FC",1,"Fourth Anglo-Dutch War (1780-84): Bank of Amsterdam lends secretly to the VOC and Amsterdam"],[1795,"nl","FC",1,"Bank of Amsterdam insolvency revealed; bank money falls below par"],[1806,"nl","O2",1,"Continental System cuts Dutch trade"],[1810,"nl","FC",1,"Napoleon annexes Holland; two-thirds of interest on Dutch public debt written off (ti\u00ebrcering)"],[1797,"uk","FC",1,"Bank Restriction: sterling inconvertible until 1821"],[1821,"uk","FC",-1,"Gold convertibility resumed"],[1914,"uk","FC",1,"Payments moratorium; enemy assets seized"],[1925,"uk","FC",-1,"Return to gold at the pre-war parity"],[1931,"uk","FC",1,"Sterling leaves gold"],[1939,"uk","FC",1,"Exchange control; sterling balances blocked"],[1947,"uk","FC",1,"Convertibility restored then suspended after five weeks"],[1949,"uk","FC",1,"Sterling devalued 30%"],[1958,"uk","FC",-1,"Convertibility for non-residents"],[1967,"uk","FC",1,"Sterling devalued 14%"],[1979,"uk","FC",-1,"Exchange controls abolished"],[1992,"uk","FC",1,"Sterling forced out of the ERM"],[1814,"us","FC",1,"War of 1812: banks suspend specie payment"],[1842,"us","FC",1,"Eight states default on foreign-held debt; Mississippi repudiates"],[1862,"us","FC",1,"Greenbacks: dollar inconvertible until 1879"],[1879,"us","FC",-1,"Specie resumption"],[1917,"us","FC",1,"Gold embargo; Alien Property Custodian seizes German property"],[1933,"us","FC",1,"Gold clause abrogated; dollar devalued against gold (1934)"],[1941,"us","FC",1,"Axis and occupied-country assets frozen"],[1950,"us","FC",1,"Chinese assets frozen"],[1963,"us","FC",1,"Interest Equalisation Tax on foreign borrowing"],[1971,"us","FC",1,"Gold window closed"],[1979,"us","FC",1,"Iranian assets frozen"],[2014,"us","FC",1,"Sectoral sanctions on Russia"],[2022,"us","FC",1,"Russian central-bank reserves frozen (with EU, UK, Japan, Canada)"],[1897,"ru","FC",-1,"Witte puts the rouble on gold"],[1918,"ru","FC",1,"Bolsheviks repudiate all foreign debt and nationalise foreign property"],[1998,"ru","FC",1,"GKO default and moratorium on foreign debt payments"],[2004,"ru","FC",1,"Yukos seized"],[2022,"ru","FC",1,"Type-C accounts block foreigners' funds; Western subsidiaries placed under state management"],[1921,"cn","FC",1,"Beiyang government defaults on railway loans"],[1950,"cn","FC",1,"Foreign property expropriated; Nationalist foreign debt repudiated"],[1996,"cn","FC",-1,"Current-account convertibility"],[2015,"cn","FC",1,"Yuan devalued; capital controls tightened"],[2016,"cn","FC",-1,"Yuan added to the SDR basket"],[1870,"fr","FC",1,"Cours forc\u00e9: franc inconvertible until 1878"],[1928,"fr","FC",1,"Poincar\u00e9 franc: re-pegged at a fifth of pre-war value"],[1936,"fr","FC",1,"Gold bloc ends; franc devalued"],[1958,"fr","FC",-1,"Convertibility for non-residents"],[1981,"fr","FC",1,"Strict exchange controls; banks nationalised"],[1990,"fr","FC",-1,"Exchange controls abolished"],[1923,"de","FC",1,"Hyperinflation wipes out mark-denominated claims"],[1931,"de","FC",1,"Standstill agreement; exchange controls; transfer moratorium 1933"],[1953,"de","FC",1,"London Debt Agreement halves pre-war foreign debt"],[1958,"de","FC",-1,"Full convertibility"],[1972,"de","FC",1,"Bardepot controls on capital inflows"],[1999,"ea","FC",0,"Euro launched"],[2012,"ea","FC",1,"Greek debt restructured with forced collective action"],[2013,"ea","FC",1,"Cyprus bail-in and capital controls"],[2022,"ea","FC",1,"Russian central-bank reserves frozen, most of them at Euroclear"]],"size":{"nl":[{"y":1700,"v":1.1,"src":"m2001"},{"y":1820,"v":0.6,"src":"mpd"},{"y":1850,"v":0.76,"src":"mpd"},{"y":1870,"v":0.81,"src":"mpd"},{"y":1900,"v":0.78,"src":"mpd"},{"y":1920,"v":0.95,"src":"mpd"},{"y":1940,"v":0.89,"src":"mpd"},{"y":1950,"v":1.14,"src":"mpd"},{"y":1960,"v":1.14,"src":"mpd"},{"y":1970,"v":1.13,"src":"mpd"},{"y":1980,"v":1.04,"src":"mpd"},{"y":1990,"v":0.96,"src":"mpd"},{"y":2000,"v":1.01,"src":"mpd"},{"y":2010,"v":0.81,"src":"mpd"},{"y":2015,"v":0.71,"src":"mpd"},{"y":2016,"v":0.7,"src":"mpd"},{"y":2017,"v":0.7,"src":"mpd"},{"y":2018,"v":0.69,"src":"mpd"},{"y":2019,"v":0.68,"src":"mpd"},{"y":2020,"v":0.68,"src":"mpd"},{"y":2021,"v":0.67,"src":"mpd"},{"y":2022,"v":0.68,"src":"mpd"}],"uk":[{"y":1700,"v":2.88,"src":"m2001"},{"y":1820,"v":5.98,"src":"mpd"},{"y":1850,"v":7.61,"src":"mpd"},{"y":1870,"v":9.32,"src":"mpd"},{"y":1900,"v":8.92,"src":"mpd"},{"y":1920,"v":6.81,"src":"mpd"},{"y":1940,"v":6.89,"src":"mpd"},{"y":1950,"v":6.55,"src":"mpd"},{"y":1960,"v":5.41,"src":"mpd"},{"y":1970,"v":4.35,"src":"mpd"},{"y":1980,"v":3.63,"src":"mpd"},{"y":1990,"v":3.5,"src":"mpd"},{"y":2000,"v":3.15,"src":"mpd"},{"y":2010,"v":2.44,"src":"mpd"},{"y":2015,"v":2.27,"src":"mpd"},{"y":2016,"v":2.25,"src":"mpd"},{"y":2017,"v":2.22,"src":"mpd"},{"y":2018,"v":2.17,"src":"mpd"},{"y":2019,"v":2.15,"src":"mpd"},{"y":2020,"v":1.97,"src":"mpd"},{"y":2021,"v":1.99,"src":"mpd"},{"y":2022,"v":2.01,"src":"mpd"}],"us":[{"y":1700,"v":0.14,"src":"m2001"},{"y":1820,"v":2.27,"src":"mpd"},{"y":1850,"v":5.54,"src":"mpd"},{"y":1870,"v":9.85,"src":"mpd"},{"y":1900,"v":17.52,"src":"mpd"},{"y":1920,"v":22.49,"src":"mpd"},{"y":1940,"v":20.82,"src":"mpd"},{"y":1950,"v":27.43,"src":"mpd"},{"y":1960,"v":24.46,"src":"mpd"},{"y":1970,"v":22.39,"src":"mpd"},{"y":1980,"v":21.08,"src":"mpd"},{"y":1990,"v":21.5,"src":"mpd"},{"y":2000,"v":21.62,"src":"mpd"},{"y":2010,"v":16.97,"src":"mpd"},{"y":2015,"v":15.85,"src":"mpd"},{"y":2016,"v":15.6,"src":"mpd"},{"y":2017,"v":15.37,"src":"mpd"},{"y":2018,"v":15.26,"src":"mpd"},{"y":2019,"v":15.18,"src":"mpd"},{"y":2020,"v":15.2,"src":"mpd"},{"y":2021,"v":15.16,"src":"mpd"},{"y":2022,"v":14.98,"src":"mpd"}],"ru":[{"y":1700,"v":4.41,"src":"m2001"},{"y":1870,"v":7.21,"src":"mpd"},{"y":1900,"v":6.77,"src":"mpd"},{"y":1920,"v":2.94,"src":"mpd"},{"y":1940,"v":8.76,"src":"mpd"},{"y":1950,"v":9.61,"src":"mpd"},{"y":1960,"v":10.08,"src":"mpd"},{"y":1970,"v":9.82,"src":"mpd"},{"y":1980,"v":8.52,"src":"mpd"},{"y":1990,"v":7.36,"src":"mpd"},{"y":2000,"v":3.95,"src":"mpd"},{"y":2010,"v":5.23,"src":"mpd"},{"y":2015,"v":4.92,"src":"mpd"},{"y":2016,"v":4.79,"src":"mpd"},{"y":2017,"v":4.73,"src":"mpd"},{"y":2018,"v":4.7,"src":"mpd"},{"y":2019,"v":4.69,"src":"mpd"},{"y":2020,"v":4.71,"src":"mpd"},{"y":2021,"v":4.67,"src":"mpd"},{"y":2022,"v":4.38,"src":"mpd"}],"cn":[{"y":1700,"v":22.3,"src":"m2001"},{"y":1820,"v":28.6,"src":"mpd"},{"y":1850,"v":22.86,"src":"mpd"},{"y":1870,"v":17.23,"src":"mpd"},{"y":1900,"v":11.1,"src":"mpd"},{"y":1920,"v":9.71,"src":"mpd"},{"y":1940,"v":6.55,"src":"mpd"},{"y":1950,"v":5.16,"src":"mpd"},{"y":1960,"v":5.29,"src":"mpd"},{"y":1970,"v":5.21,"src":"mpd"},{"y":1980,"v":5.92,"src":"mpd"},{"y":1990,"v":7.87,"src":"mpd"},{"y":2000,"v":9.94,"src":"mpd"},{"y":2010,"v":14.32,"src":"mpd"},{"y":2015,"v":17.12,"src":"mpd"},{"y":2016,"v":17.7,"src":"mpd"},{"y":2017,"v":18.24,"src":"mpd"},{"y":2018,"v":18.77,"src":"mpd"},{"y":2019,"v":19.35,"src":"mpd"},{"y":2020,"v":20.37,"src":"mpd"},{"y":2021,"v":20.78,"src":"mpd"},{"y":2022,"v":20.73,"src":"mpd"}],"fr":[{"y":1700,"v":5.74,"src":"m2001"},{"y":1820,"v":4.81,"src":"mpd"},{"y":1850,"v":5.98,"src":"mpd"},{"y":1870,"v":5.85,"src":"mpd"},{"y":1900,"v":5.31,"src":"mpd"},{"y":1920,"v":4.16,"src":"mpd"},{"y":1940,"v":3.45,"src":"mpd"},{"y":1950,"v":4.15,"src":"mpd"},{"y":1960,"v":4.12,"src":"mpd"},{"y":1970,"v":4.3,"src":"mpd"},{"y":1980,"v":4.06,"src":"mpd"},{"y":1990,"v":3.8,"src":"mpd"},{"y":2000,"v":3.39,"src":"mpd"},{"y":2010,"v":2.61,"src":"mpd"},{"y":2015,"v":2.31,"src":"mpd"},{"y":2016,"v":2.26,"src":"mpd"},{"y":2017,"v":2.23,"src":"mpd"},{"y":2018,"v":2.19,"src":"mpd"},{"y":2019,"v":2.16,"src":"mpd"},{"y":2020,"v":2.06,"src":"mpd"},{"y":2021,"v":2.07,"src":"mpd"},{"y":2022,"v":2.05,"src":"mpd"}],"de":[{"y":1700,"v":3.62,"src":"m2001"},{"y":1820,"v":4.33,"src":"mpd"},{"y":1850,"v":4.97,"src":"mpd"},{"y":1870,"v":5.86,"src":"mpd"},{"y":1900,"v":7.39,"src":"mpd"},{"y":1920,"v":5.63,"src":"mpd"},{"y":1940,"v":7.86,"src":"mpd"},{"y":1950,"v":5.0,"src":"mpd"},{"y":1960,"v":6.67,"src":"mpd"},{"y":1970,"v":6.12,"src":"mpd"},{"y":1980,"v":5.51,"src":"mpd"},{"y":1990,"v":4.68,"src":"mpd"},{"y":2000,"v":4.54,"src":"mpd"},{"y":2010,"v":3.68,"src":"mpd"},{"y":2015,"v":3.39,"src":"mpd"},{"y":2016,"v":3.36,"src":"mpd"},{"y":2017,"v":3.33,"src":"mpd"},{"y":2018,"v":3.24,"src":"mpd"},{"y":2019,"v":3.18,"src":"mpd"},{"y":2020,"v":3.16,"src":"mpd"},{"y":2021,"v":3.05,"src":"mpd"},{"y":2022,"v":3.0,"src":"mpd"}],"ea":[{"y":1950,"v":17.23,"src":"mpd"},{"y":1960,"v":19.44,"src":"mpd"},{"y":1970,"v":19.7,"src":"mpd"},{"y":1980,"v":19.13,"src":"mpd"},{"y":1990,"v":17.7,"src":"mpd"},{"y":2000,"v":16.74,"src":"mpd"},{"y":2010,"v":13.48,"src":"mpd"},{"y":2015,"v":11.79,"src":"mpd"},{"y":2016,"v":11.63,"src":"mpd"},{"y":2017,"v":11.49,"src":"mpd"},{"y":2018,"v":11.27,"src":"mpd"},{"y":2019,"v":11.13,"src":"mpd"},{"y":2020,"v":10.71,"src":"mpd"},{"y":2021,"v":10.59,"src":"mpd"},{"y":2022,"v":10.6,"src":"mpd"}],"jp":[{"y":1820,"v":3.47,"src":"mpd"},{"y":1850,"v":2.97,"src":"mpd"},{"y":1870,"v":2.77,"src":"mpd"},{"y":1900,"v":2.67,"src":"mpd"},{"y":1920,"v":3.44,"src":"mpd"},{"y":1940,"v":4.66,"src":"mpd"},{"y":1950,"v":3.03,"src":"mpd"},{"y":1960,"v":4.48,"src":"mpd"},{"y":1970,"v":7.36,"src":"mpd"},{"y":1980,"v":7.82,"src":"mpd"},{"y":1990,"v":8.6,"src":"mpd"},{"y":2000,"v":7.03,"src":"mpd"},{"y":2010,"v":4.99,"src":"mpd"},{"y":2015,"v":4.4,"src":"mpd"},{"y":2016,"v":4.3,"src":"mpd"},{"y":2017,"v":4.21,"src":"mpd"},{"y":2018,"v":4.09,"src":"mpd"},{"y":2019,"v":3.96,"src":"mpd"},{"y":2020,"v":3.9,"src":"mpd"},{"y":2021,"v":3.75,"src":"mpd"},{"y":2022,"v":3.67,"src":"mpd"}]},"shares":{"cofer_allocated":{"source":"IMF COFER, shares of allocated reserves, end-year (pre-2025 basis), via DB.nomics","years":[1995,1996,1997,1998,1999,2000,2001,2002,2003,2004,2005,2006,2007,2008,2009,2010,2011,2012,2013,2014,2015,2016,2017,2018,2019,2020,2021,2022,2023,2024],"USD":[58.96,61.98,65.1,69.28,71.01,71.14,71.52,66.5,65.45,65.51,66.52,64.87,63.88,63.77,62.15,62.25,62.7,61.5,61.28,65.17,65.75,65.36,62.73,61.76,60.75,58.92,58.8,58.52,58.42,57.79],"EUR":[null,null,null,null,17.9,18.29,19.18,23.65,25.03,24.68,23.89,25.24,26.13,26.21,27.7,25.76,24.45,24.07,24.21,21.21,19.15,19.14,20.17,20.67,20.59,21.29,20.59,20.37,19.95,19.84],"GBP":[2.11,2.68,2.58,2.66,2.89,2.75,2.7,2.92,2.86,3.49,3.75,4.5,4.83,4.22,4.25,3.94,3.84,4.04,3.99,3.7,4.72,4.35,4.54,4.43,4.64,4.73,4.81,4.9,4.86,4.73],"JPY":[6.77,6.71,5.77,6.24,6.37,6.07,5.04,4.94,4.42,4.28,3.96,3.43,3.18,3.47,2.9,3.66,3.61,4.09,3.82,3.55,3.75,3.95,4.9,5.19,5.87,6.03,5.52,5.54,5.69,5.82],"CNY":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,1.08,1.23,1.89,1.94,2.29,2.8,2.61,2.29,2.18],"DEM":[15.75,14.67,14.48,13.79,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"FRF":[2.35,1.85,1.44,1.62,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]},"cofer_new":{"source":"IMF COFER from 2025Q3: shares of total reserves with unallocated holdings imputed (new methodology)","points":[["2025Q4",2025.875,{"USD":56.77,"EUR":20.25,"CNY":1.95}],["2026Q2",2026.375,{"USD":56.7,"EUR":20.6,"CNY":2.11,"JPY":4.96}]]},"lindert":{"source":"Lindert (1969), as reported by Eichengreen & Flandreau (2009): shares of known official foreign-exchange assets","points":[[1899,{"GBP":64,"FRF":15,"DEM":15}],[1913,{"GBP":48,"FRF":31,"DEM":15}]]},"interwar":{"source":"Eichengreen & Flandreau (2009); Eichengreen, Chitu & Mehl (2016)","notes":[[1924,"Dollar overtakes sterling (1924-26)"],[1928,"Fed estimate: about $1bn of $2.3bn in dollars (~43%)"],[1929,"Dollar and sterling together ~97%"],[1933,"Sterling leads again after the dollar's devaluation"]],"band":[1920,1933,40]},"bis":{"source":"BIS Triennial Survey, OTC FX turnover by currency, April, net-net; shares sum to 200%","years":[1992,1995,1998,2001,2004,2007,2010,2013,2016,2019,2022,2025],"USD":[82,83,87,90,88,86,85,87,88,88,88.4,89.2],"EUR":[null,null,null,38,37,37,39,33,31,32,30.6,28.9],"DEM":[40,36,30,null,null,null,null,null,null,null,null,null],"JPY":[23,25,22,24,21,17,19,23,22,17,17,16.8],"GBP":[14,9,11,13,16,15,13,12,13,13,12.9,10.2],"CNY":[null,null,0,0,0,0,1,2,4,4,7,8.5]},"cem":{"source":"Eichengreen, Chitu & Mehl (2016), Figure 1, digitised from the vector chart; 1947-1994 shown","series":{"USD":{"1947":13.3,"1948":20.9,"1949":28.1,"1950":32.7,"1951":31.2,"1952":39.5,"1953":42.5,"1954":46.0,"1955":48.9,"1956":52.4,"1957":51.8,"1958":43.9,"1959":48.6,"1960":61.6,"1961":63.6,"1962":66.9,"1963":66.3,"1964":67.5,"1965":70.7,"1966":62.4,"1967":65.7,"1968":59.2,"1969":53.0,"1970":48.3,"1971":58.2,"1972":55.1,"1973":76.1,"1975":79.4,"1976":79.7,"1977":78.0,"1978":76.0,"1979":73.3,"1980":68.6,"1981":71.5,"1982":70.4,"1983":71.3,"1984":70.1,"1985":64.9,"1986":67.1,"1987":55.7,"1988":55.1,"1989":51.8,"1990":50.6,"1991":51.2,"1992":55.1,"1993":56.6,"1994":56.6},"USDx":{"1964":70.4,"1965":73.9,"1966":67.7,"1967":71.6,"1968":68.3,"1969":63.6,"1970":73.6,"1971":73.4,"1972":75.5},"GBP":{"1947":87.4,"1948":77.4,"1949":68.3,"1950":57.2,"1951":58.8,"1952":47.6,"1953":47.9,"1954":45.8,"1955":43.1,"1956":37.9,"1957":36.3,"1958":34.6,"1959":36.9,"1960":35.1,"1961":34.2,"1962":29.8,"1963":28.9,"1964":29.1,"1965":28.4,"1966":30.1,"1967":27.5,"1968":26.9,"1969":25.7,"1970":13.6,"1971":10.7,"1972":9.3,"1973":5.7,"1975":3.9,"1976":2.1,"1977":1.8,"1978":1.8,"1979":2.1,"1980":3.0,"1981":2.1,"1982":2.4,"1983":2.5,"1984":3.0,"1985":3.0,"1986":2.7,"1987":2.1,"1988":2.5,"1989":2.5,"1990":3.0,"1991":3.3,"1992":3.0,"1993":3.0,"1994":3.3},"JPY":{"1975":0.6,"1976":0.9,"1977":2.4,"1978":3.3,"1979":3.6,"1980":4.5,"1981":4.2,"1982":4.8,"1983":5.1,"1984":5.8,"1985":8.1,"1986":7.9,"1987":6.9,"1988":7.0,"1989":7.3,"1990":8.1,"1991":8.5,"1992":7.5,"1993":7.8,"1994":7.9},"EUR":{},"DEM":{"1970":3.1,"1971":1.5,"1972":1.3,"1973":7.2,"1975":6.3,"1976":7.0,"1977":9.1,"1978":10.9,"1979":12.5,"1980":14.9,"1981":12.8,"1982":12.4,"1983":11.8,"1984":12.7,"1985":15.2,"1986":14.6,"1987":13.3,"1988":14.5,"1989":18.1,"1990":16.9,"1991":15.1,"1992":13.0,"1993":13.7,"1994":14.2},"FRF":{"1970":1.5,"1971":1.2,"1972":1.2,"1973":1.2,"1975":1.2,"1976":0.9,"1977":1.2,"1978":1.2,"1979":1.3,"1980":1.8,"1981":1.3,"1982":1.0,"1983":0.9,"1984":0.9,"1985":0.9,"1986":0.9,"1987":0.9,"1988":1.0,"1989":1.5,"1990":2.4,"1991":3.0,"1992":2.5,"1993":2.4,"1994":2.4},"ECU":{"1987":13.6,"1988":11.8,"1989":10.9,"1990":9.7,"1991":10.3,"1992":9.7,"1993":8.2,"1994":7.8}}}},"ea_main":[{"y":2000,"O":3.67,"G":0.93},{"y":2005,"O":3.61,"G":0.97},{"y":2010,"O":3.76,"G":0.95},{"y":2015,"O":3.71,"G":0.85},{"y":2020,"O":3.97,"G":0.96},{"y":2025,"O":3.9,"G":0.85},{"y":2026,"O":3.9,"G":0.85}],"ext":{"ewn":{"us":[{"y":1970,"net":4.8,"debt":0.4,"eq":4.5,"gross":11.6,"usd":0.05},{"y":1971,"net":4.3,"debt":-1.0,"eq":5.3,"gross":13.1,"usd":0.05},{"y":1972,"net":4.6,"debt":-1.5,"eq":6.1,"gross":14.4,"usd":0.06},{"y":1973,"net":3.5,"debt":-1.4,"eq":4.9,"gross":13.0,"usd":0.05},{"y":1974,"net":1.8,"debt":-1.6,"eq":3.4,"gross":12.9,"usd":0.03},{"y":1975,"net":3.3,"debt":-0.6,"eq":3.9,"gross":13.8,"usd":0.06},{"y":1976,"net":2.3,"debt":-0.6,"eq":2.9,"gross":15.5,"usd":0.04},{"y":1977,"net":2.5,"debt":-1.5,"eq":4.1,"gross":15.9,"usd":0.05},{"y":1978,"net":2.8,"debt":-1.6,"eq":4.4,"gross":16.9,"usd":0.07},{"y":1979,"net":3.7,"debt":-1.0,"eq":4.7,"gross":17.1,"usd":0.1},{"y":1980,"net":4.9,"debt":-0.0,"eq":5.0,"gross":19.0,"usd":0.14},{"y":1981,"net":3.8,"debt":1.6,"eq":2.2,"gross":18.9,"usd":0.12},{"y":1982,"net":3.5,"debt":2.8,"eq":0.8,"gross":23.7,"usd":0.12},{"y":1983,"net":4.4,"debt":3.4,"eq":1.0,"gross":26.0,"usd":0.16},{"y":1984,"net":1.5,"debt":1.0,"eq":0.5,"gross":26.6,"usd":0.06},{"y":1985,"net":0.4,"debt":-1.3,"eq":1.7,"gross":29.7,"usd":0.02},{"y":1986,"net":0.1,"debt":-3.0,"eq":3.2,"gross":34.3,"usd":0.01},{"y":1987,"net":-1.4,"debt":-5.1,"eq":3.7,"gross":36.9,"usd":-0.07},{"y":1988,"net":-1.6,"debt":-5.8,"eq":4.1,"gross":39.7,"usd":-0.09},{"y":1989,"net":-2.5,"debt":-6.3,"eq":3.9,"gross":44.0,"usd":-0.14},{"y":1990,"net":-4.2,"debt":-6.7,"eq":2.4,"gross":43.0,"usd":-0.25},{"y":1991,"net":-5.5,"debt":-7.7,"eq":2.2,"gross":46.3,"usd":-0.34},{"y":1992,"net":-8.0,"debt":-9.3,"eq":1.3,"gross":46.7,"usd":-0.52},{"y":1993,"net":-3.3,"debt":-10.0,"eq":6.8,"gross":48.9,"usd":-0.22},{"y":1994,"net":-2.9,"debt":-10.9,"eq":8.0,"gross":48.6,"usd":-0.21},{"y":1995,"net":-5.0,"debt":-12.8,"eq":7.8,"gross":57.2,"usd":-0.38},{"y":1996,"net":-5.3,"debt":-14.1,"eq":8.8,"gross":63.4,"usd":-0.43},{"y":1997,"net":-10.1,"debt":-15.9,"eq":5.8,"gross":73.7,"usd":-0.86},{"y":1998,"net":-12.2,"debt":-15.8,"eq":3.6,"gross":81.7,"usd":-1.11},{"y":1999,"net":-11.2,"debt":-15.7,"eq":4.5,"gross":89.4,"usd":-1.08},{"y":2000,"net":-15.7,"debt":-16.9,"eq":1.2,"gross":89.5,"usd":-1.61},{"y":2001,"net":-22.4,"debt":-20.4,"eq":-1.9,"gross":89.4,"usd":-2.37},{"y":2002,"net":-22.9,"debt":-23.2,"eq":0.4,"gross":86.7,"usd":-2.5},{"y":2003,"net":-21.0,"debt":-25.4,"eq":4.5,"gross":95.3,"usd":-2.4},{"y":2004,"net":-20.3,"debt":-29.1,"eq":8.9,"gross":106.0,"usd":-2.48},{"y":2005,"net":-15.3,"debt":-29.8,"eq":14.1,"gross":116.7,"usd":-1.99},{"y":2006,"net":-14.3,"debt":-34.4,"eq":19.6,"gross":131.9,"usd":-1.97},{"y":2007,"net":-10.3,"debt":-36.7,"eq":25.8,"gross":151.9,"usd":-1.5},{"y":2008,"net":-28.6,"debt":-38.0,"eq":8.3,"gross":158.6,"usd":-4.22},{"y":2009,"net":-20.1,"debt":-37.6,"eq":16.6,"gross":152.3,"usd":-2.91},{"y":2010,"net":-19.1,"debt":-38.1,"eq":18.2,"gross":161.3,"usd":-2.88},{"y":2011,"net":-31.1,"debt":-42.4,"eq":10.7,"gross":170.9,"usd":-4.85},{"y":2012,"net":-30.8,"debt":-44.0,"eq":12.8,"gross":166.6,"usd":-5.0},{"y":2013,"net":-34.1,"debt":-45.9,"eq":11.3,"gross":174.8,"usd":-5.76},{"y":2014,"net":-41.7,"debt":-47.8,"eq":5.6,"gross":180.8,"usd":-7.34},{"y":2015,"net":-43.0,"debt":-48.1,"eq":4.8,"gross":168.9,"usd":-7.87},{"y":2016,"net":-45.5,"debt":-48.3,"eq":2.5,"gross":171.0,"usd":-8.56},{"y":2017,"net":-41.6,"debt":-48.1,"eq":6.3,"gross":180.6,"usd":-8.17},{"y":2018,"net":-49.0,"debt":-46.3,"eq":-3.0,"gross":169.0,"usd":-10.13},{"y":2019,"net":-56.0,"debt":-48.6,"eq":-7.4,"gross":188.1,"usd":-12.06},{"y":2020,"net":-71.2,"debt":-53.6,"eq":-17.5,"gross":218.7,"usd":-15.21},{"y":2021,"net":-81.4,"debt":-51.1,"eq":-30.4,"gross":226.7,"usd":-19.3},{"y":2022,"net":-63.8,"debt":-44.8,"eq":-19.3,"gross":182.1,"usd":-16.64},{"y":2023,"net":-75.4,"debt":-47.0,"eq":-28.4,"gross":195.7,"usd":-20.96},{"y":2024,"net":-92.9,"debt":-47.8,"eq":-45.2,"gross":212.5,"usd":-27.22}],"ea":[{"y":1998,"net":-10.1,"debt":-1.9,"eq":-8.2,"gross":75.2,"usd":-0.72},{"y":1999,"net":-6.7,"debt":-1.3,"eq":-5.6,"gross":88.9,"usd":-0.48},{"y":2000,"net":-8.0,"debt":-6.5,"eq":-1.5,"gross":105.7,"usd":-0.52},{"y":2001,"net":-6.8,"debt":-5.4,"eq":-1.4,"gross":108.9,"usd":-0.45},{"y":2002,"net":-12.0,"debt":-7.1,"eq":-4.8,"gross":119.0,"usd":-0.87},{"y":2003,"net":-12.8,"debt":-6.9,"eq":-5.6,"gross":124.7,"usd":-1.14},{"y":2004,"net":-14.6,"debt":-6.8,"eq":-7.3,"gross":130.7,"usd":-1.49},{"y":2005,"net":-11.2,"debt":-6.2,"eq":-4.8,"gross":132.4,"usd":-1.19},{"y":2006,"net":-13.1,"debt":-6.0,"eq":-6.9,"gross":158.7,"usd":-1.48},{"y":2007,"net":-15.2,"debt":-6.7,"eq":-8.4,"gross":175.7,"usd":-1.97},{"y":2008,"net":-21.2,"debt":-15.8,"eq":-5.0,"gross":166.2,"usd":-3.03},{"y":2009,"net":-23.8,"debt":-16.7,"eq":-6.5,"gross":191.8,"usd":-3.12},{"y":2010,"net":-21.1,"debt":-15.5,"eq":-5.0,"gross":200.5,"usd":-2.7},{"y":2011,"net":-21.3,"debt":-17.6,"eq":-3.1,"gross":193.5,"usd":-2.94},{"y":2012,"net":-22.1,"debt":-17.8,"eq":-3.6,"gross":225.8,"usd":-2.83},{"y":2013,"net":-28.1,"debt":-17.4,"eq":-9.6,"gross":235.1,"usd":-3.75},{"y":2014,"net":-22.9,"debt":-14.4,"eq":-7.7,"gross":232.9,"usd":-3.14},{"y":2015,"net":-24.6,"debt":-12.4,"eq":-11.6,"gross":260.9,"usd":-2.91},{"y":2016,"net":-19.5,"debt":-9.4,"eq":-9.4,"gross":254.2,"usd":-2.36},{"y":2017,"net":-21.0,"debt":-5.5,"eq":-14.6,"gross":272.1,"usd":-2.69},{"y":2018,"net":-15.1,"debt":-3.8,"eq":-10.5,"gross":238.9,"usd":-2.1},{"y":2019,"net":-13.1,"debt":1.2,"eq":-13.7,"gross":258.5,"usd":-1.78},{"y":2020,"net":-11.0,"debt":2.3,"eq":-12.7,"gross":292.7,"usd":-1.45},{"y":2021,"net":-4.1,"debt":5.2,"eq":-8.8,"gross":266.1,"usd":-0.61},{"y":2022,"net":-1.8,"debt":2.8,"eq":-5.0,"gross":256.1,"usd":-0.27},{"y":2023,"net":-0.5,"debt":5.6,"eq":-6.1,"gross":245.7,"usd":-0.08},{"y":2024,"net":6.2,"debt":9.2,"eq":-2.9,"gross":238.9,"usd":1.02}],"uk":[{"y":1970,"net":4.4,"debt":-10.0,"eq":14.4,"gross":56.4,"usd":0.01},{"y":1971,"net":6.6,"debt":-6.2,"eq":12.9,"gross":61.6,"usd":0.01},{"y":1972,"net":6.7,"debt":-6.6,"eq":13.4,"gross":61.8,"usd":0.01},{"y":1973,"net":4.4,"debt":-6.9,"eq":11.2,"gross":72.4,"usd":0.01},{"y":1974,"net":0.5,"debt":-8.5,"eq":9.0,"gross":82.1,"usd":0.0},{"y":1975,"net":0.2,"debt":-8.1,"eq":8.3,"gross":75.9,"usd":0.0},{"y":1976,"net":1.3,"debt":-9.3,"eq":10.6,"gross":87.0,"usd":0.0},{"y":1977,"net":2.2,"debt":-6.1,"eq":8.3,"gross":94.4,"usd":0.01},{"y":1978,"net":4.4,"debt":-4.2,"eq":8.7,"gross":88.2,"usd":0.02},{"y":1979,"net":2.1,"debt":-4.8,"eq":6.9,"gross":89.3,"usd":0.01},{"y":1980,"net":5.0,"debt":-1.1,"eq":6.1,"gross":84.3,"usd":0.03},{"y":1981,"net":8.9,"debt":-0.4,"eq":9.3,"gross":96.9,"usd":0.05},{"y":1982,"net":10.7,"debt":-1.2,"eq":11.8,"gross":107.9,"usd":0.06},{"y":1983,"net":13.4,"debt":-1.0,"eq":14.3,"gross":117.7,"usd":0.07},{"y":1984,"net":16.4,"debt":-0.1,"eq":16.5,"gross":125.3,"usd":0.08},{"y":1985,"net":17.5,"debt":-0.2,"eq":17.7,"gross":140.9,"usd":0.09},{"y":1986,"net":21.0,"debt":1.7,"eq":19.2,"gross":140.2,"usd":0.14},{"y":1987,"net":10.1,"debt":-1.6,"eq":11.8,"gross":146.8,"usd":0.08},{"y":1988,"net":7.9,"debt":-5.1,"eq":13.1,"gross":131.3,"usd":0.08},{"y":1989,"net":7.3,"debt":-7.2,"eq":14.6,"gross":143.6,"usd":0.07},{"y":1990,"net":-2.9,"debt":-9.9,"eq":7.0,"gross":147.5,"usd":-0.03},{"y":1991,"net":-1.1,"debt":-9.7,"eq":8.5,"gross":141.9,"usd":-0.01},{"y":1992,"net":0.8,"debt":-7.0,"eq":7.9,"gross":133.2,"usd":0.01},{"y":1993,"net":3.2,"debt":-9.3,"eq":12.4,"gross":170.1,"usd":0.04},{"y":1994,"net":2.3,"debt":-12.0,"eq":14.3,"gross":167.2,"usd":0.03},{"y":1995,"net":-2.2,"debt":-15.1,"eq":12.8,"gross":180.7,"usd":-0.03},{"y":1996,"net":-7.3,"debt":-15.8,"eq":8.5,"gross":202.7,"usd":-0.1},{"y":1997,"net":-6.3,"debt":-10.5,"eq":4.1,"gross":215.3,"usd":-0.1},{"y":1998,"net":-12.3,"debt":-12.1,"eq":-0.2,"gross":227.6,"usd":-0.2},{"y":1999,"net":-14.9,"debt":-8.8,"eq":-6.1,"gross":261.7,"usd":-0.25},{"y":2000,"net":-7.5,"debt":-4.9,"eq":-2.6,"gross":290.9,"usd":-0.13},{"y":2001,"net":-6.7,"debt":-11.3,"eq":4.6,"gross":299.4,"usd":-0.11},{"y":2002,"net":0.8,"debt":-17.9,"eq":18.7,"gross":300.5,"usd":0.01},{"y":2003,"net":-0.8,"debt":-16.8,"eq":16.0,"gross":327.2,"usd":-0.02},{"y":2004,"net":-8.2,"debt":-22.0,"eq":14.2,"gross":405.4,"usd":-0.2},{"y":2005,"net":-7.4,"debt":-21.5,"eq":14.8,"gross":413.8,"usd":-0.19},{"y":2006,"net":-11.5,"debt":-22.3,"eq":13.5,"gross":486.9,"usd":-0.31},{"y":2007,"net":-12.0,"debt":-32.2,"eq":21.1,"gross":547.1,"usd":-0.37},{"y":2008,"net":5.7,"debt":-27.8,"eq":27.0,"gross":562.7,"usd":0.17},{"y":2009,"net":-16.7,"debt":-44.9,"eq":23.9,"gross":614.5,"usd":-0.4},{"y":2010,"net":-7.5,"debt":-37.3,"eq":26.7,"gross":651.7,"usd":-0.19},{"y":2011,"net":-8.2,"debt":-31.5,"eq":19.1,"gross":653.0,"usd":-0.22},{"y":2012,"net":-25.3,"debt":-35.0,"eq":7.2,"gross":636.9,"usd":-0.68},{"y":2013,"net":-15.6,"debt":-28.1,"eq":7.3,"gross":591.8,"usd":-0.43},{"y":2014,"net":-18.0,"debt":-25.6,"eq":3.9,"gross":543.6,"usd":-0.55},{"y":2015,"net":-15.2,"debt":-17.0,"eq":2.5,"gross":510.1,"usd":-0.45},{"y":2016,"net":7.1,"debt":-4.7,"eq":12.3,"gross":504.5,"usd":0.19},{"y":2017,"net":-3.5,"debt":-13.0,"eq":9.9,"gross":562.3,"usd":-0.1},{"y":2018,"net":-2.8,"debt":-6.5,"eq":4.2,"gross":504.1,"usd":-0.08},{"y":2019,"net":-11.8,"debt":-24.6,"eq":14.0,"gross":542.5,"usd":-0.34},{"y":2020,"net":-10.3,"debt":-26.8,"eq":18.1,"gross":661.0,"usd":-0.28},{"y":2021,"net":-14.4,"debt":-19.1,"eq":7.7,"gross":567.3,"usd":-0.45},{"y":2022,"net":-3.1,"debt":-0.4,"eq":0.4,"gross":550.9,"usd":-0.1},{"y":2023,"net":-10.7,"debt":-14.2,"eq":6.8,"gross":524.1,"usd":-0.36},{"y":2024,"net":-5.7,"debt":-14.7,"eq":12.2,"gross":501.7,"usd":-0.21}],"cn":[{"y":1981,"net":4.1,"debt":4.4,"eq":-0.3,"gross":2.3,"usd":0.01},{"y":1982,"net":5.7,"debt":6.1,"eq":-0.4,"gross":3.4,"usd":0.02},{"y":1983,"net":6.3,"debt":6.9,"eq":-0.5,"gross":3.7,"usd":0.02},{"y":1984,"net":6.4,"debt":7.4,"eq":-0.9,"gross":4.8,"usd":0.02},{"y":1985,"net":3.0,"debt":4.1,"eq":-1.1,"gross":6.7,"usd":0.01},{"y":1986,"net":-0.3,"debt":1.6,"eq":-1.9,"gross":10.1,"usd":-0.0},{"y":1987,"net":-2.6,"debt":-0.6,"eq":-2.1,"gross":13.4,"usd":-0.01},{"y":1988,"net":-2.8,"debt":-0.6,"eq":-2.2,"gross":13.4,"usd":-0.01},{"y":1989,"net":-3.0,"debt":-0.9,"eq":-2.1,"gross":12.5,"usd":-0.01},{"y":1990,"net":1.3,"debt":3.7,"eq":-2.4,"gross":17.4,"usd":0.01},{"y":1991,"net":4.3,"debt":7.1,"eq":-2.7,"gross":18.5,"usd":0.02},{"y":1992,"net":-3.5,"debt":-0.5,"eq":-3.0,"gross":19.6,"usd":-0.02},{"y":1993,"net":-7.5,"debt":-1.8,"eq":-5.7,"gross":21.8,"usd":-0.05},{"y":1994,"net":-7.8,"debt":1.8,"eq":-9.7,"gross":29.7,"usd":-0.04},{"y":1995,"net":-9.0,"debt":2.2,"eq":-11.2,"gross":29.2,"usd":-0.07},{"y":1996,"net":-8.4,"debt":4.9,"eq":-13.3,"gross":30.0,"usd":-0.07},{"y":1997,"net":-4.7,"debt":10.3,"eq":-15.0,"gross":32.1,"usd":-0.05},{"y":1998,"net":-1.5,"debt":14.2,"eq":-15.7,"gross":31.9,"usd":-0.02},{"y":1999,"net":0.1,"debt":16.7,"eq":-16.6,"gross":32.7,"usd":0.0},{"y":2000,"net":3.7,"debt":20.6,"eq":-16.9,"gross":31.5,"usd":0.04},{"y":2001,"net":2.7,"debt":19.3,"eq":-16.5,"gross":33.3,"usd":0.04},{"y":2002,"net":6.5,"debt":23.5,"eq":-16.9,"gross":32.5,"usd":0.1},{"y":2003,"net":8.5,"debt":27.3,"eq":-18.8,"gross":34.4,"usd":0.14},{"y":2004,"net":12.1,"debt":31.8,"eq":-19.7,"gross":35.3,"usd":0.24},{"y":2005,"net":15.2,"debt":37.3,"eq":-22.1,"gross":37.9,"usd":0.35},{"y":2006,"net":17.1,"debt":44.6,"eq":-27.5,"gross":43.5,"usd":0.48},{"y":2007,"net":25.3,"debt":51.6,"eq":-26.3,"gross":42.0,"usd":0.91},{"y":2008,"net":29.3,"debt":49.9,"eq":-20.6,"gross":34.1,"usd":1.36},{"y":2009,"net":23.9,"debt":50.6,"eq":-26.7,"gross":42.6,"usd":1.24},{"y":2010,"net":22.7,"debt":48.6,"eq":-25.9,"gross":44.1,"usd":1.39},{"y":2011,"net":18.5,"debt":41.6,"eq":-23.1,"gross":43.1,"usd":1.41},{"y":2012,"net":17.6,"debt":39.4,"eq":-21.8,"gross":42.1,"usd":1.52},{"y":2013,"net":16.3,"debt":36.6,"eq":-20.4,"gross":44.9,"usd":1.59},{"y":2014,"net":13.2,"debt":33.7,"eq":-20.5,"gross":47.0,"usd":1.41},{"y":2015,"net":13.9,"debt":31.7,"eq":-17.8,"gross":40.6,"usd":1.57},{"y":2016,"net":16.7,"debt":31.8,"eq":-15.1,"gross":40.1,"usd":1.92},{"y":2017,"net":15.9,"debt":27.2,"eq":-11.3,"gross":41.0,"usd":1.99},{"y":2018,"net":14.4,"debt":23.6,"eq":-9.2,"gross":37.7,"usd":2.03},{"y":2019,"net":15.1,"debt":22.8,"eq":-7.7,"gross":38.1,"usd":2.2},{"y":2020,"net":14.4,"debt":23.0,"eq":-8.7,"gross":43.6,"usd":2.17},{"y":2021,"net":11.4,"debt":19.7,"eq":-8.3,"gross":40.3,"usd":2.07},{"y":2022,"net":12.3,"debt":19.8,"eq":-7.5,"gross":37.4,"usd":2.26},{"y":2023,"net":14.8,"debt":20.9,"eq":-6.1,"gross":37.1,"usd":2.7},{"y":2024,"net":16.6,"debt":21.0,"eq":-4.4,"gross":36.9,"usd":3.11}],"jp":[{"y":1970,"net":5.5,"debt":5.9,"eq":-0.4,"gross":8.3,"usd":0.01},{"y":1971,"net":8.2,"debt":9.0,"eq":-0.8,"gross":8.7,"usd":0.02},{"y":1972,"net":5.8,"debt":7.3,"eq":-1.6,"gross":10.7,"usd":0.02},{"y":1973,"net":2.4,"debt":2.6,"eq":-0.2,"gross":9.2,"usd":0.01},{"y":1974,"net":-2.6,"debt":-3.1,"eq":0.5,"gross":10.5,"usd":-0.01},{"y":1975,"net":0.8,"debt":0.2,"eq":0.6,"gross":10.6,"usd":0.0},{"y":1976,"net":1.3,"debt":0.5,"eq":0.7,"gross":11.0,"usd":0.01},{"y":1977,"net":3.6,"debt":2.8,"eq":0.8,"gross":8.6,"usd":0.03},{"y":1978,"net":3.9,"debt":3.2,"eq":0.7,"gross":9.0,"usd":0.04},{"y":1979,"net":2.4,"debt":1.4,"eq":1.0,"gross":10.2,"usd":0.03},{"y":1980,"net":0.9,"debt":0.6,"eq":0.3,"gross":13.1,"usd":0.01},{"y":1981,"net":0.9,"debt":1.3,"eq":-0.4,"gross":15.9,"usd":0.01},{"y":1982,"net":2.1,"debt":2.4,"eq":-0.2,"gross":17.5,"usd":0.02},{"y":1983,"net":2.9,"debt":4.2,"eq":-1.3,"gross":18.5,"usd":0.04},{"y":1984,"net":5.5,"debt":6.3,"eq":-0.9,"gross":19.8,"usd":0.07},{"y":1985,"net":9.0,"debt":9.1,"eq":-0.1,"gross":21.6,"usd":0.13},{"y":1986,"net":8.5,"debt":9.1,"eq":-0.6,"gross":25.8,"usd":0.18},{"y":1987,"net":9.3,"debt":8.1,"eq":1.1,"gross":32.2,"usd":0.24},{"y":1988,"net":9.3,"debt":8.6,"eq":0.7,"gross":37.7,"usd":0.29},{"y":1989,"net":9.4,"debt":8.0,"eq":1.4,"gross":47.5,"usd":0.29},{"y":1990,"net":10.3,"debt":5.1,"eq":5.2,"gross":48.0,"usd":0.33},{"y":1991,"net":10.5,"debt":6.2,"eq":4.3,"gross":44.5,"usd":0.38},{"y":1992,"net":12.9,"debt":8.2,"eq":4.6,"gross":38.2,"usd":0.51},{"y":1993,"net":13.4,"debt":9.5,"eq":4.0,"gross":34.6,"usd":0.61},{"y":1994,"net":13.8,"debt":11.3,"eq":2.5,"gross":34.7,"usd":0.69},{"y":1995,"net":14.7,"debt":13.9,"eq":0.8,"gross":32.8,"usd":0.81},{"y":1996,"net":18.1,"debt":16.6,"eq":1.4,"gross":34.9,"usd":0.89},{"y":1997,"net":21.3,"debt":18.5,"eq":2.8,"gross":38.1,"usd":0.96},{"y":1998,"net":28.1,"debt":24.4,"eq":3.7,"gross":43.0,"usd":1.15},{"y":1999,"net":17.9,"debt":25.1,"eq":-7.3,"gross":46.3,"usd":0.83},{"y":2000,"net":23.2,"debt":24.4,"eq":-1.2,"gross":36.5,"usd":1.15},{"y":2001,"net":31.0,"debt":28.7,"eq":2.3,"gross":34.8,"usd":1.35},{"y":2002,"net":34.8,"debt":32.5,"eq":2.3,"gross":38.1,"usd":1.46},{"y":2003,"net":35.5,"debt":36.4,"eq":-0.9,"gross":44.1,"usd":1.6},{"y":2004,"net":36.3,"debt":38.5,"eq":-2.1,"gross":48.8,"usd":1.78},{"y":2005,"net":31.5,"debt":40.6,"eq":-8.9,"gross":57.2,"usd":1.52},{"y":2006,"net":39.0,"debt":47.9,"eq":-8.7,"gross":62.8,"usd":1.79},{"y":2007,"net":47.6,"debt":53.4,"eq":-5.7,"gross":69.1,"usd":2.18},{"y":2008,"net":48.4,"debt":46.3,"eq":2.3,"gross":63.5,"usd":2.47},{"y":2009,"net":54.6,"debt":49.0,"eq":5.8,"gross":59.1,"usd":2.89},{"y":2010,"net":54.1,"debt":49.0,"eq":5.3,"gross":65.1,"usd":3.12},{"y":2011,"net":54.3,"debt":45.8,"eq":8.8,"gross":65.5,"usd":3.38},{"y":2012,"net":54.5,"debt":45.8,"eq":8.8,"gross":66.2,"usd":3.42},{"y":2013,"net":58.8,"debt":45.4,"eq":13.4,"gross":86.0,"usd":3.06},{"y":2014,"net":59.0,"debt":43.9,"eq":15.7,"gross":98.1,"usd":2.89},{"y":2015,"net":60.5,"debt":43.1,"eq":17.5,"gross":114.1,"usd":2.69},{"y":2016,"net":56.9,"debt":37.9,"eq":19.4,"gross":111.2,"usd":2.85},{"y":2017,"net":58.6,"debt":37.8,"eq":20.8,"gross":122.9,"usd":2.89},{"y":2018,"net":60.6,"debt":32.5,"eq":27.9,"gross":121.1,"usd":3.05},{"y":2019,"net":63.2,"debt":32.9,"eq":30.0,"gross":131.3,"usd":3.23},{"y":2020,"net":67.8,"debt":35.9,"eq":31.5,"gross":150.8,"usd":3.43},{"y":2021,"net":71.4,"debt":36.0,"eq":35.4,"gross":145.8,"usd":3.6},{"y":2022,"net":73.2,"debt":29.6,"eq":43.8,"gross":162.6,"usd":3.12},{"y":2023,"net":77.9,"debt":33.6,"eq":44.6,"gross":170.5,"usd":3.28},{"y":2024,"net":82.6,"debt":33.8,"eq":49.9,"gross":178.8,"usd":3.32}],"de":[{"y":1970,"net":5.8,"debt":7.2,"eq":-1.4,"gross":18.0,"usd":0.01},{"y":1971,"net":6.0,"debt":7.1,"eq":-1.1,"gross":19.5,"usd":0.01},{"y":1972,"net":4.8,"debt":6.0,"eq":-1.2,"gross":19.4,"usd":0.01},{"y":1973,"net":5.1,"debt":6.4,"eq":-1.3,"gross":18.9,"usd":0.02},{"y":1974,"net":8.4,"debt":9.9,"eq":-1.5,"gross":19.1,"usd":0.03},{"y":1975,"net":7.3,"debt":8.4,"eq":-1.0,"gross":19.7,"usd":0.03},{"y":1976,"net":8.6,"debt":9.5,"eq":-0.9,"gross":23.2,"usd":0.04},{"y":1977,"net":8.4,"debt":9.4,"eq":-0.9,"gross":24.6,"usd":0.05},{"y":1978,"net":6.8,"debt":7.9,"eq":-1.1,"gross":27.1,"usd":0.05},{"y":1979,"net":5.2,"debt":6.1,"eq":-0.9,"gross":27.4,"usd":0.04},{"y":1980,"net":4.6,"debt":4.5,"eq":0.1,"gross":26.3,"usd":0.04},{"y":1981,"net":5.1,"debt":4.4,"eq":0.8,"gross":30.9,"usd":0.04},{"y":1982,"net":5.5,"debt":4.6,"eq":0.9,"gross":32.4,"usd":0.04},{"y":1983,"net":6.3,"debt":5.4,"eq":0.9,"gross":30.5,"usd":0.04},{"y":1984,"net":8.4,"debt":7.1,"eq":1.3,"gross":30.9,"usd":0.05},{"y":1985,"net":9.3,"debt":9.6,"eq":-0.3,"gross":43.8,"usd":0.06},{"y":1986,"net":10.5,"debt":11.2,"eq":-0.7,"gross":42.9,"usd":0.1},{"y":1987,"net":14.4,"debt":13.1,"eq":1.3,"gross":42.3,"usd":0.17},{"y":1988,"net":16.7,"debt":14.8,"eq":2.0,"gross":37.9,"usd":0.21},{"y":1989,"net":21.4,"debt":20.3,"eq":1.1,"gross":47.3,"usd":0.27},{"y":1990,"net":20.7,"debt":19.9,"eq":0.9,"gross":46.9,"usd":0.33},{"y":1991,"net":16.5,"debt":14.4,"eq":2.1,"gross":44.2,"usd":0.31},{"y":1992,"net":12.4,"debt":7.8,"eq":4.6,"gross":42.4,"usd":0.27},{"y":1993,"net":10.2,"debt":5.0,"eq":5.2,"gross":52.0,"usd":0.21},{"y":1994,"net":8.9,"debt":2.2,"eq":6.7,"gross":55.8,"usd":0.2},{"y":1995,"net":4.9,"debt":-2.3,"eq":7.2,"gross":59.2,"usd":0.13},{"y":1996,"net":3.8,"debt":-4.0,"eq":7.8,"gross":64.3,"usd":0.09},{"y":1997,"net":4.1,"debt":-3.1,"eq":7.2,"gross":76.0,"usd":0.09},{"y":1998,"net":0.0,"debt":-8.6,"eq":8.6,"gross":99.0,"usd":0.0},{"y":1999,"net":1.4,"debt":-10.0,"eq":11.5,"gross":110.7,"usd":0.03},{"y":2000,"net":0.1,"debt":-15.0,"eq":15.1,"gross":136.7,"usd":0.0},{"y":2001,"net":4.8,"debt":-12.0,"eq":16.8,"gross":138.3,"usd":0.09},{"y":2002,"net":-1.8,"debt":-16.0,"eq":14.2,"gross":159.3,"usd":-0.04},{"y":2003,"net":-1.0,"debt":-11.6,"eq":10.6,"gross":167.0,"usd":-0.03},{"y":2004,"net":3.2,"debt":-9.6,"eq":12.8,"gross":169.1,"usd":0.09},{"y":2005,"net":10.4,"debt":-7.1,"eq":17.5,"gross":160.9,"usd":0.3},{"y":2006,"net":11.6,"debt":2.8,"eq":8.9,"gross":191.1,"usd":0.35},{"y":2007,"net":9.7,"debt":7.4,"eq":2.3,"gross":208.0,"usd":0.34},{"y":2008,"net":13.1,"debt":2.9,"eq":10.2,"gross":170.8,"usd":0.5},{"y":2009,"net":18.5,"debt":9.0,"eq":9.5,"gross":195.4,"usd":0.64},{"y":2010,"net":16.3,"debt":6.8,"eq":9.6,"gross":231.1,"usd":0.57},{"y":2011,"net":12.5,"debt":3.4,"eq":9.5,"gross":214.9,"usd":0.48},{"y":2012,"net":17.5,"debt":9.3,"eq":8.0,"gross":245.1,"usd":0.63},{"y":2013,"net":21.9,"debt":17.4,"eq":4.1,"gross":226.1,"usd":0.83},{"y":2014,"net":22.9,"debt":16.5,"eq":7.1,"gross":208.2,"usd":0.91},{"y":2015,"net":30.1,"debt":19.3,"eq":11.2,"gross":217.3,"usd":1.03},{"y":2016,"net":33.4,"debt":21.3,"eq":13.0,"gross":210.0,"usd":1.18},{"y":2017,"net":43.0,"debt":28.0,"eq":15.4,"gross":225.6,"usd":1.62},{"y":2018,"net":47.4,"debt":27.2,"eq":20.7,"gross":198.0,"usd":1.92},{"y":2019,"net":54.5,"debt":30.0,"eq":25.5,"gross":215.6,"usd":2.16},{"y":2020,"net":63.8,"debt":32.3,"eq":31.8,"gross":260.0,"usd":2.51},{"y":2021,"net":62.6,"debt":24.0,"eq":38.5,"gross":234.6,"usd":2.73},{"y":2022,"net":66.4,"debt":22.5,"eq":42.6,"gross":240.0,"usd":2.79},{"y":2023,"net":65.3,"debt":24.3,"eq":40.3,"gross":235.0,"usd":2.98},{"y":2024,"net":70.6,"debt":25.0,"eq":44.4,"gross":230.6,"usd":3.31}],"ch":[{"y":1970,"net":71.5,"debt":55.9,"eq":15.6,"gross":51.9,"usd":0.02},{"y":1971,"net":75.9,"debt":62.3,"eq":13.6,"gross":55.3,"usd":0.02},{"y":1972,"net":74.4,"debt":62.4,"eq":12.0,"gross":51.7,"usd":0.03},{"y":1973,"net":58.4,"debt":50.4,"eq":8.0,"gross":50.5,"usd":0.03},{"y":1974,"net":68.4,"debt":56.1,"eq":12.3,"gross":53.9,"usd":0.04},{"y":1975,"net":69.5,"debt":59.7,"eq":9.8,"gross":48.5,"usd":0.04},{"y":1976,"net":73.1,"debt":64.7,"eq":8.4,"gross":71.5,"usd":0.05},{"y":1977,"net":79.7,"debt":75.2,"eq":4.5,"gross":86.8,"usd":0.05},{"y":1978,"net":75.2,"debt":73.7,"eq":1.5,"gross":85.3,"usd":0.07},{"y":1979,"net":71.3,"debt":70.9,"eq":0.4,"gross":89.9,"usd":0.08},{"y":1980,"net":64.8,"debt":61.0,"eq":3.9,"gross":81.5,"usd":0.08},{"y":1981,"net":73.1,"debt":69.1,"eq":3.9,"gross":95.1,"usd":0.08},{"y":1982,"net":80.8,"debt":77.7,"eq":3.0,"gross":87.0,"usd":0.09},{"y":1983,"net":56.2,"debt":57.0,"eq":-0.7,"gross":95.0,"usd":0.06},{"y":1984,"net":71.3,"debt":68.5,"eq":2.9,"gross":92.0,"usd":0.08},{"y":1985,"net":85.1,"debt":92.9,"eq":-7.8,"gross":141.0,"usd":0.09},{"y":1986,"net":69.2,"debt":84.6,"eq":-15.4,"gross":143.4,"usd":0.11},{"y":1987,"net":80.9,"debt":90.9,"eq":-10.0,"gross":143.0,"usd":0.16},{"y":1988,"net":76.3,"debt":82.1,"eq":-5.8,"gross":127.1,"usd":0.16},{"y":1989,"net":77.6,"debt":84.6,"eq":-7.0,"gross":152.3,"usd":0.16},{"y":1990,"net":70.2,"debt":76.0,"eq":-5.7,"gross":142.7,"usd":0.19},{"y":1991,"net":75.5,"debt":77.0,"eq":-1.5,"gross":142.8,"usd":0.2},{"y":1992,"net":73.2,"debt":74.3,"eq":-1.1,"gross":135.7,"usd":0.2},{"y":1993,"net":77.0,"debt":80.0,"eq":-3.0,"gross":160.0,"usd":0.21},{"y":1994,"net":77.2,"debt":71.6,"eq":5.6,"gross":169.5,"usd":0.23},{"y":1995,"net":72.4,"debt":69.5,"eq":2.9,"gross":171.1,"usd":0.26},{"y":1996,"net":86.7,"debt":76.4,"eq":10.3,"gross":185.2,"usd":0.29},{"y":1997,"net":90.7,"debt":87.3,"eq":3.4,"gross":252.3,"usd":0.27},{"y":1998,"net":103.9,"debt":109.9,"eq":-6.0,"gross":293.2,"usd":0.32},{"y":1999,"net":109.8,"debt":93.0,"eq":16.7,"gross":297.1,"usd":0.33},{"y":2000,"net":102.8,"debt":97.1,"eq":5.7,"gross":375.5,"usd":0.29},{"y":2001,"net":115.1,"debt":90.5,"eq":24.6,"gross":339.4,"usd":0.33},{"y":2002,"net":126.4,"debt":109.6,"eq":16.8,"gross":359.4,"usd":0.39},{"y":2003,"net":117.7,"debt":104.4,"eq":13.3,"gross":368.3,"usd":0.43},{"y":2004,"net":117.6,"debt":103.1,"eq":15.1,"gross":384.9,"usd":0.47},{"y":2005,"net":104.5,"debt":91.9,"eq":14.6,"gross":399.7,"usd":0.44},{"y":2006,"net":104.8,"debt":100.8,"eq":3.2,"gross":468.9,"usd":0.46},{"y":2007,"net":127.5,"debt":115.3,"eq":11.9,"gross":544.1,"usd":0.63},{"y":2008,"net":102.6,"debt":100.3,"eq":3.1,"gross":426.0,"usd":0.58},{"y":2009,"net":113.5,"debt":112.6,"eq":1.0,"gross":474.6,"usd":0.63},{"y":2010,"net":116.8,"debt":107.3,"eq":9.3,"gross":489.8,"usd":0.7},{"y":2011,"net":103.6,"debt":90.1,"eq":13.9,"gross":420.2,"usd":0.74},{"y":2012,"net":100.4,"debt":108.7,"eq":-8.4,"gross":502.1,"usd":0.69},{"y":2013,"net":82.5,"debt":112.5,"eq":-30.5,"gross":528.8,"usd":0.58},{"y":2014,"net":64.9,"debt":113.3,"eq":-48.2,"gross":512.3,"usd":0.47},{"y":2015,"net":65.4,"debt":118.5,"eq":-53.3,"gross":558.8,"usd":0.45},{"y":2016,"net":82.9,"debt":135.5,"eq":-52.3,"gross":605.5,"usd":0.57},{"y":2017,"net":93.9,"debt":156.6,"eq":-62.1,"gross":660.7,"usd":0.65},{"y":2018,"net":104.9,"debt":136.2,"eq":-31.6,"gross":595.8,"usd":0.76},{"y":2019,"net":86.3,"debt":144.8,"eq":-58.6,"gross":668.0,"usd":0.62},{"y":2020,"net":111.9,"debt":139.2,"eq":-27.6,"gross":700.0,"usd":0.83},{"y":2021,"net":98.0,"debt":124.4,"eq":-26.0,"gross":655.8,"usd":0.8},{"y":2022,"net":87.2,"debt":103.4,"eq":-15.7,"gross":592.1,"usd":0.72},{"y":2023,"net":99.6,"debt":102.0,"eq":-2.6,"gross":553.4,"usd":0.89},{"y":2024,"net":113.0,"debt":94.7,"eq":17.9,"gross":498.9,"usd":1.06}]},"us":{"income":[{"y":1929,"v":0.73},{"y":1930,"v":0.77},{"y":1931,"v":0.67},{"y":1932,"v":0.61},{"y":1933,"v":0.52},{"y":1934,"v":0.42},{"y":1935,"v":0.46},{"y":1936,"v":0.31},{"y":1937,"v":0.4},{"y":1938,"v":0.43},{"y":1939,"v":0.4},{"y":1940,"v":0.27},{"y":1941,"v":0.32},{"y":1942,"v":0.25},{"y":1943,"v":0.16},{"y":1944,"v":0.14},{"y":1945,"v":0.12},{"y":1946,"v":0.29},{"y":1947,"v":0.44},{"y":1948,"v":0.53},{"y":1949,"v":0.47},{"y":1950,"v":0.48},{"y":1951,"v":0.55},{"y":1952,"v":0.54},{"y":1953,"v":0.49},{"y":1954,"v":0.54},{"y":1955,"v":0.58},{"y":1956,"v":0.62},{"y":1957,"v":0.64},{"y":1958,"v":0.55},{"y":1959,"v":0.53},{"y":1960,"v":0.57},{"y":1961,"v":0.63},{"y":1962,"v":0.68},{"y":1963,"v":0.7},{"y":1964,"v":0.72},{"y":1965,"v":0.71},{"y":1966,"v":0.62},{"y":1967,"v":0.63},{"y":1968,"v":0.65},{"y":1969,"v":0.6},{"y":1970,"v":0.6},{"y":1971,"v":0.65},{"y":1972,"v":0.67},{"y":1973,"v":0.89},{"y":1974,"v":1.0},{"y":1975,"v":0.77},{"y":1976,"v":0.9},{"y":1977,"v":0.97},{"y":1978,"v":0.92},{"y":1979,"v":1.22},{"y":1980,"v":1.2},{"y":1981,"v":1.03},{"y":1982,"v":1.09},{"y":1983,"v":1.02},{"y":1984,"v":0.9},{"y":1985,"v":0.58},{"y":1986,"v":0.37},{"y":1987,"v":0.36},{"y":1988,"v":0.43},{"y":1989,"v":0.44},{"y":1990,"v":0.58},{"y":1991,"v":0.51},{"y":1992,"v":0.48},{"y":1993,"v":0.45},{"y":1994,"v":0.32},{"y":1995,"v":0.37},{"y":1996,"v":0.38},{"y":1997,"v":0.27},{"y":1998,"v":0.19},{"y":1999,"v":0.32},{"y":2000,"v":0.38},{"y":2001,"v":0.48},{"y":2002,"v":0.42},{"y":2003,"v":0.51},{"y":2004,"v":0.63},{"y":2005,"v":0.57},{"y":2006,"v":0.34},{"y":2007,"v":0.66},{"y":2008,"v":0.98},{"y":2009,"v":1.04},{"y":2010,"v":1.37},{"y":2011,"v":1.53},{"y":2012,"v":1.43},{"y":2013,"v":1.36},{"y":2014,"v":1.34},{"y":2015,"v":1.2},{"y":2016,"v":1.23},{"y":2017,"v":1.49},{"y":2018,"v":1.41},{"y":2019,"v":1.31},{"y":2020,"v":0.99},{"y":2021,"v":0.64},{"y":2022,"v":0.59},{"y":2023,"v":0.24},{"y":2024,"v":-0.12},{"y":2025,"v":-0.05}],"fed_interest":[{"y":1947,"v":0.01},{"y":1948,"v":0.01},{"y":1949,"v":0.01},{"y":1950,"v":0.01},{"y":1951,"v":0.01},{"y":1952,"v":0.02},{"y":1953,"v":0.02},{"y":1954,"v":0.02},{"y":1955,"v":0.02},{"y":1956,"v":0.03},{"y":1957,"v":0.04},{"y":1958,"v":0.03},{"y":1959,"v":0.05},{"y":1960,"v":0.06},{"y":1961,"v":0.05},{"y":1962,"v":0.06},{"y":1963,"v":0.06},{"y":1964,"v":0.07},{"y":1965,"v":0.07},{"y":1966,"v":0.07},{"y":1967,"v":0.07},{"y":1968,"v":0.07},{"y":1969,"v":0.08},{"y":1970,"v":0.09},{"y":1971,"v":0.15},{"y":1972,"v":0.2},{"y":1973,"v":0.26},{"y":1974,"v":0.26},{"y":1975,"v":0.26},{"y":1976,"v":0.23},{"y":1977,"v":0.25},{"y":1978,"v":0.35},{"y":1979,"v":0.4},{"y":1980,"v":0.42},{"y":1981,"v":0.51},{"y":1982,"v":0.54},{"y":1983,"v":0.5},{"y":1984,"v":0.5},{"y":1985,"v":0.51},{"y":1986,"v":0.51},{"y":1987,"v":0.5},{"y":1988,"v":0.55},{"y":1989,"v":0.61},{"y":1990,"v":0.6},{"y":1991,"v":0.59},{"y":1992,"v":0.53},{"y":1993,"v":0.5},{"y":1994,"v":0.5},{"y":1995,"v":0.62},{"y":1996,"v":0.7},{"y":1997,"v":0.81},{"y":1998,"v":0.8},{"y":1999,"v":0.7},{"y":2000,"v":0.63},{"y":2001,"v":0.54},{"y":2002,"v":0.46},{"y":2003,"v":0.42},{"y":2004,"v":0.46},{"y":2005,"v":0.55},{"y":2006,"v":0.63},{"y":2007,"v":0.71},{"y":2008,"v":0.69},{"y":2009,"v":0.61},{"y":2010,"v":0.63},{"y":2011,"v":0.67},{"y":2012,"v":0.63},{"y":2013,"v":0.59},{"y":2014,"v":0.57},{"y":2015,"v":0.52},{"y":2016,"v":0.56},{"y":2017,"v":0.59},{"y":2018,"v":0.67},{"y":2019,"v":0.68},{"y":2020,"v":0.57},{"y":2021,"v":0.6},{"y":2022,"v":0.69},{"y":2023,"v":0.82},{"y":2024,"v":0.95},{"y":2025,"v":1.01}],"foreign_share":[{"y":1970,"v":4.15},{"y":1971,"v":8.85},{"y":1972,"v":11.93},{"y":1973,"v":12.68},{"y":1974,"v":11.74},{"y":1975,"v":12.1},{"y":1976,"v":11.58},{"y":1977,"v":13.68},{"y":1978,"v":16.34},{"y":1979,"v":15.14},{"y":1980,"v":13.9},{"y":1981,"v":13.68},{"y":1982,"v":12.58},{"y":1983,"v":12.01},{"y":1984,"v":11.37},{"y":1985,"v":11.87},{"y":1986,"v":12.07},{"y":1987,"v":12.13},{"y":1988,"v":13.43},{"y":1989,"v":13.72},{"y":1990,"v":14.44},{"y":1991,"v":13.97},{"y":1992,"v":13.87},{"y":1993,"v":13.99},{"y":1994,"v":14.27},{"y":1995,"v":15.8},{"y":1996,"v":18.89},{"y":1997,"v":22.21},{"y":1998,"v":22.53},{"y":1999,"v":22.36},{"y":2000,"v":18.42},{"y":2001,"v":17.32},{"y":2002,"v":18.59},{"y":2003,"v":20.86},{"y":2004,"v":23.99},{"y":2005,"v":24.57},{"y":2006,"v":24.1},{"y":2007,"v":24.96},{"y":2008,"v":27.67},{"y":2009,"v":29.82},{"y":2010,"v":31.19},{"y":2011,"v":32.56},{"y":2012,"v":33.62},{"y":2013,"v":33.77},{"y":2014,"v":33.98},{"y":2015,"v":33.5},{"y":2016,"v":31.62},{"y":2017,"v":30.76},{"y":2018,"v":29.08},{"y":2019,"v":29.86},{"y":2020,"v":26.96},{"y":2021,"v":26.04},{"y":2022,"v":23.9},{"y":2023,"v":23.28},{"y":2024,"v":23.95},{"y":2025,"v":24.67},{"y":2026,"v":23.83}],"bea_latest":{"date":"2026-04-01","usd_tn":-22.4,"pct":-69.0}},"markers":[{"c":"uk","y":1913,"v":174,"note":"UK net overseas assets \u00a34.18bn (Feinstein 1972) against nominal GDP \u00a32.40bn (JST)"},{"c":"us","y":1914,"v":-10,"note":"US net debtor $3.8bn at 1 July 1914 (Lewis 1938, via Eichengreen 1989, Table 3.1); GDP about $38bn (JST)"},{"c":"us","y":1919,"v":4.7,"note":"US net creditor $3.7bn on private account at end-1919 (Lewis 1938, via Eichengreen 1989, Table 3.1); GDP $79bn (JST)"},{"c":"us","y":"1919w","v":15,"note":"Including war loans to Allied governments the 1919 net position exceeds $12bn (Eichengreen 1989, note 2), above 15% of GDP"}],"sources":{"ewn":"Lane & Milesi-Ferretti, External Wealth of Nations, year-end 2024 vintage (net IIP excl. gold)","fred":"BEA via FRED: GNPA-GDPA (net primary income), B093RC1Q027SBEA (federal interest paid to the rest of the world), FDHBFIN/GFDEBTN, IIPUSNETIQ"}},"gold":{"ewn":[{"y":1970,"v":41.9,"n":81},{"y":1971,"v":32.6,"n":81},{"y":1972,"v":35.4,"n":84},{"y":1973,"v":45.0,"n":89},{"y":1974,"v":52.0,"n":90},{"y":1975,"v":43.4,"n":96},{"y":1976,"v":38.7,"n":102},{"y":1977,"v":38.1,"n":107},{"y":1978,"v":42.9,"n":108},{"y":1979,"v":57.8,"n":109},{"y":1980,"v":58.1,"n":112},{"y":1981,"v":50.1,"n":112},{"y":1982,"v":54.0,"n":113},{"y":1983,"v":48.9,"n":113},{"y":1984,"v":42.7,"n":112},{"y":1985,"v":41.4,"n":112},{"y":1986,"v":42.1,"n":114},{"y":1987,"v":38.9,"n":115},{"y":1988,"v":34.5,"n":115},{"y":1989,"v":32.4,"n":116},{"y":1990,"v":28.2,"n":118},{"y":1991,"v":25.5,"n":119},{"y":1992,"v":23.6,"n":127},{"y":1993,"v":24.4,"n":133},{"y":1994,"v":21.9,"n":134},{"y":1995,"v":19.2,"n":137},{"y":1996,"v":16.8,"n":137},{"y":1997,"v":13.2,"n":139},{"y":1998,"v":13.7,"n":143},{"y":1999,"v":12.8,"n":146},{"y":2000,"v":11.3,"n":147},{"y":2001,"v":10.7,"n":147},{"y":2002,"v":11.0,"n":150},{"y":2003,"v":10.4,"n":150},{"y":2004,"v":8.9,"n":152},{"y":2005,"v":8.9,"n":154},{"y":2006,"v":9.1,"n":154},{"y":2007,"v":9.3,"n":154},{"y":2008,"v":8.8,"n":154},{"y":2009,"v":9.9,"n":154},{"y":2010,"v":11.1,"n":155},{"y":2011,"v":11.3,"n":158},{"y":2012,"v":11.4,"n":162},{"y":2013,"v":8.2,"n":176},{"y":2014,"v":8.3,"n":178},{"y":2015,"v":8.1,"n":177},{"y":2016,"v":8.9,"n":177},{"y":2017,"v":9.5,"n":178},{"y":2018,"v":9.5,"n":177},{"y":2019,"v":11.0,"n":176},{"y":2020,"v":12.6,"n":175},{"y":2021,"v":11.6,"n":175},{"y":2022,"v":12.6,"n":174},{"y":2023,"v":13.8,"n":170},{"y":2024,"v":16.9,"n":164}],"ecb":{"share":[{"y":2024,"v":20},{"y":2025,"v":27}],"end2025_market":{"gold":27,"ust":22,"eur":15},"end2025_at_2023_price":{"gold":16,"ust":26,"eur":16}}}};
+(function(){
+const ISS=["nl","uk","us","fr","de","ea","ru","cn"];
+const NM=B.names, CUR=B.currency, W8=B.windows;
+const col=c=>`var(--${c})`;
+const f1=d3.format(".1f");
+const BRAND="Edinburgh Financial Analytics";
+const visible=new Set(ISS);
+let R0=1700; const R1=2028;
+const redraws=[];
+function brand(svg,W,H,src){
+  const n=W<560;
+  svg.append("text").attr("class","brand").attr("x",0).attr("y",n?H-18:H-4).text(BRAND);
+  svg.append("text").attr("class","src").attr("x",n?0:W).attr("y",H-4).attr("text-anchor",n?"start":"end").text(src);
+}
+const mb=W=>W<560?58:44;
+function tipFor(box){ return d3.select(box).append("div").attr("class","tip").style("display","none"); }
+function place(tip,box,x,y){
+  const bw=box.getBoundingClientRect().width, tw=tip.node().offsetWidth;
+  tip.style("left",Math.max(0,Math.min(bw-tw,x+14))+"px").style("top",(y+12)+"px");
+}
+const width=el=>Math.max(320,el.getBoundingClientRect().width);
+
+// ---------- cards
+const last=c=>B.issuers[c][B.issuers[c].length-1];
+const gdp22=c=>{const s=B.size[c];return s[s.length-1].v;};
+const cardInfo={
+  us:{res:"56.7%",fx:"89.2%",t:"The incumbent. Suitability is down from 8.7 in 2000, on foreign creditors, tariffs and rule of law."},
+  ea:{res:"20.6%",fx:"28.9%",t:"Scores a little above the US, at two-thirds of its size, and with no single safe asset."},
+  uk:{res:"4.7%†",fx:"10.2%",t:"Second only to the Netherlands in 1700–1780 and the best in 1825–1910. Now too small to matter much."},
+  cn:{res:"2.1%",fx:"8.5%",t:"The largest economy on this measure. Capital controls and party courts keep the score low."}
+};
+const cards=d3.select("#cards");
+["us","ea","uk","cn"].forEach(c=>{
+  const r=last(c), el=cards.append("div").attr("class","card");
+  el.append("div").attr("class","nm").html(`<span class="dot" style="background:${col(c)}"></span>${NM[c]} <span class="muted small" style="font-weight:500">${CUR[c]}</span>`);
+  el.append("div").attr("class","big").html(`${f1(r.S)}<small>suitability 2026*</small>`);
+  el.append("div").attr("class","line").html(`<span>Foreign creditors (FC)</span><span>${f1(r.FC)}</span>`);
+  el.append("div").attr("class","line").html(`<span>World GDP, 2022</span><span>${f1(gdp22(c))}%</span>`);
+  el.append("div").attr("class","line").html(`<span>Reserves</span><span>${cardInfo[c].res}</span>`);
+  el.append("div").attr("class","line").html(`<span>FX turnover (of 200%)</span><span>${cardInfo[c].fx}</span>`);
+  el.append("p").text(cardInfo[c].t);
+});
+
+// ---------- controls
+const chips=d3.select("#chips");
+ISS.forEach(c=>{
+  chips.append("button").attr("class","chip").attr("aria-pressed","true")
+    .html(`<span class="sw" style="background:${col(c)}"></span>${NM[c]}`)
+    .on("click",function(){ visible.has(c)?visible.delete(c):visible.add(c); d3.select(this).attr("aria-pressed",visible.has(c)); redraws.forEach(f=>f()); });
+});
+d3.selectAll("#range button").on("click",function(){
+  R0=+this.dataset.r; d3.selectAll("#range button").attr("aria-pressed",function(){return +this.dataset.r===R0;});
+  redraws.forEach(f=>f());
+});
+function xAxis(g,x,h){
+  const step=R0<1800?50:25;
+  g.attr("class","axis").attr("transform",`translate(0,${h})`)
+   .call(d3.axisBottom(x).tickValues(d3.range(Math.ceil(R0/step)*step,2026,step)).tickFormat(d3.format("d")).tickSizeOuter(0));
+}
+function bands(g,x,top,h){
+  const n=x.range()[1]<520;
+  [[1780,1815,n?"NL→UK":"Amsterdam → London"],[1914,1950,n?"UK→US":"London → New York"]].forEach(([a,b,t])=>{
+    if(b<R0) return;
+    const xa=x(Math.max(a,R0)), xb=x(b);
+    g.append("rect").attr("x",xa).attr("y",top).attr("width",xb-xa).attr("height",h-top).attr("fill","var(--band)");
+    g.append("text").attr("x",(xa+xb)/2).attr("y",top+12).attr("text-anchor","middle").attr("fill","var(--ink-3)").style("font","10.5px var(--f-mono)").text(t);
+  });
+}
+function labelNudge(arr,gap,lo,hi){ // arr of {y}; resolve collisions
+  arr.sort((a,b)=>a.y-b.y);
+  for(let i=1;i<arr.length;i++) if(arr[i].y-arr[i-1].y<gap) arr[i].y=arr[i-1].y+gap;
+  const over=arr.length?arr[arr.length-1].y-hi:0;
+  if(over>0) arr.forEach(a=>a.y-=over);
+  return arr;
+}
+
+// ---------- suitability
+(function(){
+  const box=document.getElementById("suit"), tip=tipFor(box);
+  function draw(){
+    d3.select(box).select("svg").remove();
+    const W=width(box), H=Math.round(Math.min(440,Math.max(320,W*.42))), m={t:22,r:46,b:mb(W),l:34};
+    const svg=d3.select(box).append("svg").attr("viewBox",`0 0 ${W} ${H}`);
+    const x=d3.scaleLinear([R0,R1],[m.l,W-m.r]), y=d3.scaleLinear([0,10],[H-m.b,m.t]);
+    bands(svg.append("g"),x,m.t,H-m.b);
+    svg.append("g").attr("class","grid").selectAll("line").data([0,2,4,6,8,10]).join("line").attr("x1",m.l).attr("x2",W-m.r).attr("y1",y).attr("y2",y);
+    svg.append("g").attr("class","axis").attr("transform",`translate(${m.l},0)`).call(d3.axisLeft(y).tickValues([0,2,4,6,8,10]).tickSize(0)).call(g=>g.select(".domain").remove());
+    xAxis(svg.append("g"),x,H-m.b);
+    const ln=d3.line().x(d=>x(d.y)).y(d=>y(d.S));
+    const labels=[];
+    ISS.filter(c=>visible.has(c)).forEach(c=>{
+      const rows=B.issuers[c].filter(r=>r.y>=R0), solid=rows.filter(r=>!r.prov), pr=rows.find(r=>r.prov);
+      if(!solid.length) return;
+      svg.append("path").attr("d",ln(solid)).attr("fill","none").attr("stroke",col(c)).attr("stroke-width",2).attr("stroke-linejoin","round");
+      const end=pr||solid[solid.length-1];
+      if(pr){
+        svg.append("path").attr("d",ln([solid[solid.length-1],pr])).attr("fill","none").attr("stroke",col(c)).attr("stroke-width",2).attr("stroke-dasharray","3 3");
+        svg.append("circle").attr("cx",x(pr.y)).attr("cy",y(pr.S)).attr("r",4).attr("fill","var(--surface)").attr("stroke",col(c)).attr("stroke-width",2);
+      } else svg.append("circle").attr("cx",x(end.y)).attr("cy",y(end.S)).attr("r",3.5).attr("fill",col(c)).attr("stroke","var(--surface)").attr("stroke-width",2);
+      labels.push({c,x:x(end.y)+7,y:y(end.S)+4,end:end.y});
+    });
+    const atEnd=labelNudge(labels.filter(l=>l.end>=2025),12,m.t,H-m.b), mid=labels.filter(l=>l.end<2025);
+    [...atEnd,...mid].forEach(l=>svg.append("text").attr("x",l.x).attr("y",l.y).attr("fill","var(--ink-2)").style("font","600 11px var(--f-mono)").text({nl:"NL",uk:"UK",us:"US",fr:"FR",de:"DE",ea:"EA",ru:"RU",cn:"CN"}[l.c]));
+    svg.append("text").attr("x",m.l).attr("y",m.t-8).attr("fill","var(--ink-3)").style("font","11px var(--f-mono)").text("Suitability (10 = best)");
+    brand(svg,W,H,"Source: EFA scoring (O2, G2, FC). *2026 provisional, dashed");
+    const cross=svg.append("line").attr("y1",m.t).attr("y2",H-m.b).attr("stroke","var(--ink-3)").attr("stroke-dasharray","2 3").style("display","none");
+    svg.append("rect").attr("x",m.l).attr("y",m.t).attr("width",W-m.l-m.r).attr("height",H-m.t-m.b).attr("fill","transparent")
+      .on("mousemove",ev=>{
+        const [px,py]=d3.pointer(ev), yr=x.invert(px);
+        const g=yr>2025.5?2026:Math.max(R0,Math.min(2025,Math.round(yr/5)*5));
+        const rows=ISS.filter(c=>visible.has(c)).map(c=>[c,B.issuers[c].find(r=>r.y===g)]).filter(d=>d[1]).sort((a,b)=>b[1].S-a[1].S);
+        if(!rows.length){tip.style("display","none");cross.style("display","none");return;}
+        cross.attr("x1",x(g)).attr("x2",x(g)).style("display",null);
+        const evs=B.events.filter(e=>e[0]>g-5&&e[0]<=g&&visible.has(e[1]));
+        tip.style("display",null).html(`<b>${g}${g===2026?"*":""}</b>`+rows.map(([c,r])=>`<div class="row"><span><span style="color:${col(c)}">●</span> ${NM[c]}</span><span class="kv">${f1(r.S)} <span class="muted">O2 ${f1(r.O2)} · G2 ${f1(r.G2)} · FC ${f1(r.FC)}</span></span></div>`).join("")+
+          (evs.length?`<div class="ev">${evs.map(e=>`<div>${e[0]} ${NM[e[1]]}: ${e[4]}</div>`).join("")}</div>`:""));
+        place(tip,box,px*box.getBoundingClientRect().width/W,py*box.getBoundingClientRect().width/W);
+      }).on("mouseleave",()=>{tip.style("display","none");cross.style("display","none");});
+  }
+  redraws.push(draw); draw();
+})();
+
+// ---------- size
+(function(){
+  const box=document.getElementById("size"), tip=tipFor(box);
+  const IS=[...ISS];
+  function draw(){
+    d3.select(box).select("svg").remove();
+    const W=width(box), H=Math.round(Math.min(360,Math.max(260,W*.32))), m={t:22,r:46,b:mb(W),l:34};
+    const svg=d3.select(box).append("svg").attr("viewBox",`0 0 ${W} ${H}`);
+    const x=d3.scaleLinear([R0,R1],[m.l,W-m.r]), y=d3.scaleLinear([0,30],[H-m.b,m.t]);
+    bands(svg.append("g"),x,m.t,H-m.b);
+    svg.append("g").attr("class","grid").selectAll("line").data([0,10,20,30]).join("line").attr("x1",m.l).attr("x2",W-m.r).attr("y1",y).attr("y2",y);
+    svg.append("g").attr("class","axis").attr("transform",`translate(${m.l},0)`).call(d3.axisLeft(y).tickValues([0,10,20,30]).tickFormat(d=>d+"%").tickSize(0)).call(g=>g.select(".domain").remove());
+    xAxis(svg.append("g"),x,H-m.b);
+    const ln=d3.line().x(d=>x(d.y)).y(d=>y(d.v));
+    const labels=[];
+    IS.filter(c=>visible.has(c)).forEach(c=>{
+      const pts=B.size[c].filter(p=>p.y>=R0-120); if(!pts.length) return;
+      const [a,b]=W8[c], inW=p=>p.y>=a-10&&p.y<=b+10;
+      const md=pts.filter(p=>p.src==="mpd");
+      const p1700=pts.find(p=>p.src==="m2001");
+      if(p1700&&md.length&&R0<=1700) svg.append("path").attr("d",ln([p1700,md[0]])).attr("fill","none").attr("stroke",col(c)).attr("stroke-width",1.5).attr("stroke-dasharray","1 4").attr("stroke-linecap","round").attr("opacity",inW(p1700)?.9:.35);
+      for(let i=1;i<md.length;i++){
+        const s=[md[i-1],md[i]]; if(s[1].y<R0) continue;
+        const on=inW(s[0])&&inW(s[1]);
+        svg.append("path").attr("d",ln(s.map(p=>({y:Math.max(p.y,R0),v:p.v})))).attr("fill","none").attr("stroke",col(c)).attr("stroke-width",on?2:1.5).attr("opacity",on?1:.28);
+      }
+      if(p1700&&R0<=1700) svg.append("circle").attr("cx",x(1700)).attr("cy",y(p1700.v)).attr("r",3.5).attr("fill","var(--surface)").attr("stroke",col(c)).attr("stroke-width",1.5).attr("opacity",inW(p1700)?1:.4);
+      const e=md[md.length-1];
+      if(e){ svg.append("circle").attr("cx",x(e.y)).attr("cy",y(e.v)).attr("r",3.5).attr("fill",col(c)).attr("stroke","var(--surface)").attr("stroke-width",2).attr("opacity",b>=2022?1:.4);
+        if(b>=2022) labels.push({c,x:x(e.y)+7,y:y(e.v)+4}); }
+    });
+    labelNudge(labels,12,m.t,H-m.b).forEach(l=>svg.append("text").attr("x",l.x).attr("y",l.y).attr("fill","var(--ink-2)").style("font","600 11px var(--f-mono)").text({uk:"UK",us:"US",ea:"EA",ru:"RU",cn:"CN"}[l.c]));
+    svg.append("text").attr("x",m.l).attr("y",m.t-8).attr("fill","var(--ink-3)").style("font","11px var(--f-mono)").text("Share of world GDP");
+    brand(svg,W,H,"Source: Maddison Project Database 2023; 1700 from Maddison (2001)");
+    svg.append("rect").attr("x",m.l).attr("y",m.t).attr("width",W-m.l-m.r).attr("height",H-m.t-m.b).attr("fill","transparent")
+      .on("mousemove",ev=>{
+        const [px,py]=d3.pointer(ev), yr=x.invert(px);
+        const all=[...new Set(IS.flatMap(c=>B.size[c].map(p=>p.y)))].filter(v=>v>=R0);
+        const g=all.reduce((a,b)=>Math.abs(b-yr)<Math.abs(a-yr)?b:a,all[0]);
+        const rows=IS.filter(c=>visible.has(c)).map(c=>[c,B.size[c].find(p=>p.y===g)]).filter(d=>d[1]).sort((a,b)=>b[1].v-a[1].v);
+        tip.style("display",null).html(`<b>${g}</b>`+rows.map(([c,p])=>`<div class="row"><span><span style="color:${col(c)}">●</span> ${NM[c]}</span><span class="kv">${f1(p.v)}%</span></div>`).join("")+(g===1700?`<div class="ev">Maddison (2001), 1990 dollars</div>`:""));
+        place(tip,box,px*box.getBoundingClientRect().width/W,py*box.getBoundingClientRect().width/W);
+      }).on("mouseleave",()=>tip.style("display","none"));
+  }
+  redraws.push(draw); draw();
+})();
+
+// ---------- overlay panels
+(function(){
+  const box=document.getElementById("overlay"), tip=tipFor(box), SH=B.shares;
+  const CC={USD:"--us",USDx:"--us",GBP:"--uk",DEM:"--de",FRF:"--fr",EUR:"--ea",ECU:"--ea",CNY:"--cn",JPY:"--jpy",NLG:"--nl"};
+  const CN={USD:"Dollar",GBP:"Sterling",DEM:"Mark",FRF:"Franc",EUR:"Euro",ECU:"ECU",CNY:"Yuan",JPY:"Yen"};
+  d3.select("#ckey").html(["USD","GBP","FRF","DEM","EUR","JPY","CNY"].map(k=>`<span><i style="background:var(${CC[k]})"></i>${CN[k]}</span>`).join("")+
+    `<span style="color:var(--ea)"><i class="dash"></i><span style="color:var(--ink-2)">ECU</span></span><span style="color:var(--ink-3)"><i class="hollow"></i>COFER new basis</span>`);
+  const MIL=[[1763,"Amsterdam crisis"],[1773,"Second Amsterdam crisis"],[1795,"Bank of Amsterdam fails"],[1810,"Dutch debt cut by two-thirds"],[1821,"Sterling back on gold"],[1844,"Bank Charter Act"],[1873,"Gold standard spreads"],[1913,"Federal Reserve"],[1944,"Bretton Woods"],[1971,"Gold window shut"],[1999,"Euro"],[2016,"Yuan in SDR"],[2022,"Russian reserves frozen"]];
+  function draw(){
+    d3.select(box).select("svg").remove();
+    const W=width(box), narrow=W<560;
+    const m={t:10,r:46,b:mb(W),l:34}, hM=narrow?84:76, hA=Math.round(Math.min(300,Math.max(220,W*.26))), hB=Math.round(hA*.62), gap=34;
+    const yM0=m.t, yA0=yM0+hM+gap, yB0=yA0+hA+gap, H=yB0+hB+m.b;
+    const svg=d3.select(box).append("svg").attr("viewBox",`0 0 ${W} ${H}`);
+    const x=d3.scaleLinear([R0,R1],[m.l,W-m.r]);
+    // milestones lane
+    svg.append("text").attr("x",m.l).attr("y",yM0+10).attr("fill","var(--ink-3)").style("font","11px var(--f-mono)").text("Milestones");
+    const ms=MIL.filter(d=>d[0]>=R0), ends=[-1e9,-1e9,-1e9,-1e9];
+    ms.forEach(([yr,t])=>{
+      const px=x(yr), label=narrow?String(yr):`${yr} ${t}`, tw=label.length*5.4;
+      const right=px+tw>W-4, x0=right?px-tw:px;
+      let row=ends.findIndex(e=>x0>e+8); if(row<0) row=ends.indexOf(Math.min(...ends));
+      ends[row]=x0+tw;
+      const ly=yM0+22+row*13;
+      svg.append("line").attr("x1",px).attr("x2",px).attr("y1",ly+3).attr("y2",yM0+hM).attr("stroke","var(--rule)");
+      svg.append("circle").attr("cx",px).attr("cy",yM0+hM).attr("r",2.5).attr("fill","var(--ink-3)");
+      svg.append("text").attr("x",right?px-3:px+3).attr("y",ly).attr("text-anchor",right?"end":"start").attr("fill","var(--ink-2)").style("font","10.5px var(--f-body)").text(label);
+    });
+    // panel A
+    const yA=d3.scaleLinear([0,100],[yA0+hA,yA0]);
+    const panel=(y0,h,yS,title,ticks,fmt)=>{
+      svg.append("rect").attr("x",m.l).attr("y",y0).attr("width",W-m.l-m.r).attr("height",h).attr("fill","none").attr("stroke","var(--grid)");
+      svg.append("g").attr("class","grid").selectAll("line").data(ticks).join("line").attr("x1",m.l).attr("x2",W-m.r).attr("y1",yS).attr("y2",yS);
+      svg.append("g").attr("class","axis").attr("transform",`translate(${m.l},0)`).call(d3.axisLeft(yS).tickValues(ticks).tickFormat(fmt).tickSize(0)).call(g=>g.select(".domain").remove());
+      svg.append("text").attr("x",m.l+6).attr("y",y0-8).attr("fill","var(--ink-2)").style("font","600 11.5px var(--f-body)").text(title);
+    };
+    panel(yA0,hA,yA,"Share of official foreign-exchange reserves",[0,25,50,75,100],d=>d+"%");
+    const gA=svg.append("g");
+    const ln=y=>d3.line().defined(d=>d[1]!=null).x(d=>x(d[0])).y(d=>y(d[1]));
+    const srcMark=(yr,label,y0)=>{ if(yr<R0||narrow) return; svg.append("line").attr("x1",x(yr)).attr("x2",x(yr)).attr("y1",y0).attr("y2",y0+hA).attr("stroke","var(--rule)").attr("stroke-dasharray","2 3");
+      svg.append("text").attr("x",x(yr)+3).attr("y",y0+11).attr("fill","var(--ink-3)").style("font","9.5px var(--f-mono)").text(label); };
+    // interwar band
+    const [b0,b1]=SH.interwar.band;
+    gA.append("rect").attr("x",x(b0)).attr("y",yA(45)).attr("width",x(b1)-x(b0)).attr("height",yA(35)-yA(45)).attr("fill","var(--band)").attr("stroke","var(--rule)");
+    if(!narrow) gA.append("text").attr("x",x(b0)).attr("y",yA(45)-18).attr("fill","var(--ink-3)").style("font","10px var(--f-mono)").text("1920–33");
+    if(!narrow) gA.append("text").attr("x",x(b0)).attr("y",yA(45)-6).attr("fill","var(--ink-3)").style("font","10px var(--f-mono)").text("$ ≈ £ ≈ 40%");
+    // Lindert
+    ["GBP","FRF","DEM"].forEach(k=>{
+      const pts=SH.lindert.points.map(p=>[p[0],p[1][k]]);
+      gA.append("path").attr("d",ln(yA)(pts)).attr("fill","none").attr("stroke",`var(${CC[k]})`).attr("stroke-width",1.5);
+      pts.forEach(p=>gA.append("circle").attr("cx",x(p[0])).attr("cy",yA(p[1])).attr("r",3.5).attr("fill",`var(${CC[k]})`).attr("stroke","var(--surface)").attr("stroke-width",1.5));
+    });
+    // CEM 1947-94
+    Object.entries(SH.cem.series).forEach(([k,d])=>{
+      if(k==="USDx") return;
+      const pts=Object.entries(d).map(([y,v])=>[+y,v]).sort((a,b)=>a[0]-b[0]);
+      gA.append("path").attr("d",ln(yA)(pts)).attr("fill","none").attr("stroke",`var(${CC[k]})`).attr("stroke-width",1.75).attr("stroke-dasharray",k==="ECU"?"4 3":null);
+    });
+    // COFER allocated
+    const cf=SH.cofer_allocated;
+    ["USD","EUR","GBP","JPY","CNY","DEM","FRF"].forEach(k=>{
+      gA.append("path").attr("d",ln(yA)(cf.years.map((y,i)=>[y,cf[k][i]]))).attr("fill","none").attr("stroke",`var(${CC[k]})`).attr("stroke-width",2);
+    });
+    SH.cofer_new.points.forEach(p=>Object.entries(p[2]).forEach(([k,v])=>gA.append("circle").attr("cx",x(p[1])).attr("cy",yA(v)).attr("r",3.2).attr("fill","var(--surface)").attr("stroke",`var(${CC[k]})`).attr("stroke-width",1.75)));
+    srcMark(1899,"Lindert",yA0); srcMark(1920,"E&F",yA0); srcMark(1947,"ECM 2016",yA0); srcMark(1995,"COFER",yA0);
+    // panel B
+    const yB=d3.scaleLinear([0,100],[yB0+hB,yB0]);
+    panel(yB0,hB,yB,narrow?"Share of FX turnover (sums to 200%)":"Share of FX turnover (each trade counted twice, so shares sum to 200%)",[0,50,100],d=>d+"%");
+    const bis=SH.bis;
+    ["USD","EUR","DEM","JPY","GBP","CNY"].forEach(k=>{
+      const pts=bis.years.map((y,i)=>[y,bis[k][i]]);
+      svg.append("path").attr("d",ln(yB)(pts)).attr("fill","none").attr("stroke",`var(${CC[k]})`).attr("stroke-width",2);
+      pts.filter(p=>p[1]!=null).forEach(p=>svg.append("circle").attr("cx",x(p[0])).attr("cy",yB(p[1])).attr("r",2.6).attr("fill",`var(${CC[k]})`));
+    });
+    svg.append("text").attr("x",x(1992)-4).attr("y",yB(50)).attr("text-anchor","end").attr("fill","var(--ink-3)").style("font","10px var(--f-mono)").text(R0<1800?"BIS survey from 1992 →":"BIS from 1992 →");
+    xAxis(svg.append("g"),x,yB0+hB);
+    brand(svg,W,H,narrow?"Sources: Lindert; E&F; ECM (digitised); COFER; BIS":"Sources: Lindert; Eichengreen & Flandreau; Eichengreen, Chiţu & Mehl (digitised); IMF COFER; BIS");
+    // hover
+    const cross=svg.append("line").attr("y1",yA0).attr("y2",yB0+hB).attr("stroke","var(--ink-3)").attr("stroke-dasharray","2 3").style("display","none");
+    svg.append("rect").attr("x",m.l).attr("y",yA0).attr("width",W-m.l-m.r).attr("height",yB0+hB-yA0).attr("fill","transparent")
+      .on("mousemove",ev=>{
+        const [px,py]=d3.pointer(ev), yr=Math.round(x.invert(px));
+        let html="", lines=[];
+        if(yr>=2025.5){ const p=SH.cofer_new.points[SH.cofer_new.points.length-1]; html=`<b>${p[0]}</b> COFER, new basis`; lines=Object.entries(p[2]); }
+        else if(yr>=1995){ const i=cf.years.indexOf(Math.min(yr,2024)); html=`<b>${cf.years[i]}</b> COFER, allocated`; lines=["USD","EUR","JPY","GBP","CNY","DEM","FRF"].map(k=>[k,cf[k][i]]); }
+        else if(yr>=1947){ html=`<b>${yr}</b> ECM 2016, digitised`; lines=Object.entries(SH.cem.series).filter(([k])=>k!=="USDx").map(([k,d])=>[k,d[yr]]); }
+        else if(yr>=1918&&yr<=1940){ html=`<b>1920s–30s</b> Eichengreen &amp; Flandreau`; lines=[]; html+=SH.interwar.notes.map(n=>`<div>${n[0]}: ${n[1]}</div>`).join(""); }
+        else if(yr>=1895&&yr<=1917){ const p=SH.lindert.points[yr<1906?0:1]; html=`<b>${p[0]}</b> Lindert, via E&amp;F`; lines=Object.entries(p[1]); }
+        else { tip.style("display","none"); cross.style("display","none"); return; }
+        const bi=bis.years.findIndex(v=>Math.abs(v-yr)<=1);
+        const fx=bi>=0?`<div class="ev"><b>${bis.years[bi]}</b> BIS turnover (of 200%)`+["USD","EUR","DEM","JPY","GBP","CNY"].filter(k=>bis[k][bi]!=null).map(k=>`<div class="row"><span>${CN[k]}</span><span class="kv">${f1(bis[k][bi])}%</span></div>`).join("")+`</div>`:"";
+        tip.style("display",null).html(html+lines.filter(l=>l[1]!=null).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="row"><span><span style="color:var(${CC[k]})">●</span> ${CN[k]}</span><span class="kv">${f1(v)}%</span></div>`).join("")+fx);
+        cross.attr("x1",x(yr)).attr("x2",x(yr)).style("display",null);
+        const s=box.getBoundingClientRect().width/W; place(tip,box,px*s,py*s);
+      }).on("mouseleave",()=>{tip.style("display","none");cross.style("display","none");});
+  }
+  redraws.push(draw); draw();
+})();
+
+// ---------- external position
+(function(){
+  const E=B.ext, pct=v=>(v>0?"+":"")+d3.format(".0f")(v)+"%", pc1=v=>(v>0?"+":"")+f1(v)+"%";
+  const lab={us:"US",ea:"EA",uk:"UK",cn:"CN",de:"DE",jp:"JP"};
+  const cc=c=>c==="jp"?"var(--jpy)":col(c), nm=c=>c==="jp"?"Japan":NM[c];
+  function axisY(svg,y,m,W,ticks,fmt){
+    svg.append("g").attr("class","grid").selectAll("line").data(ticks).join("line").attr("x1",m.l).attr("x2",W-m.r).attr("y1",y).attr("y2",y);
+    svg.append("line").attr("x1",m.l).attr("x2",W-m.r).attr("y1",y(0)).attr("y2",y(0)).attr("stroke","var(--ink-3)").attr("stroke-width",1);
+    svg.append("g").attr("class","axis").attr("transform",`translate(${m.l},0)`).call(d3.axisLeft(y).tickValues(ticks).tickFormat(fmt).tickSize(0)).call(g=>g.select(".domain").remove());
+  }
+  function xYears(svg,x,h,a,b,step){
+    svg.append("g").attr("class","axis").attr("transform",`translate(0,${h})`).call(d3.axisBottom(x).tickValues(d3.range(Math.ceil(a/step)*step,b+1,step)).tickFormat(d3.format("d")).tickSizeOuter(0));
+  }
+  const title=(svg,m,t)=>svg.append("text").attr("x",m.l).attr("y",m.t-8).attr("fill","var(--ink-3)").style("font","11px var(--f-mono)").text(t);
+  const hover=(svg,box,tip,m,W,H,x,fn)=>{
+    const cross=svg.append("line").attr("y1",m.t).attr("y2",H-m.b).attr("stroke","var(--ink-3)").attr("stroke-dasharray","2 3").style("display","none");
+    svg.append("rect").attr("x",m.l).attr("y",m.t).attr("width",W-m.l-m.r).attr("height",H-m.t-m.b).attr("fill","transparent")
+      .on("mousemove",ev=>{const [px,py]=d3.pointer(ev), yr=Math.round(x.invert(px)), h=fn(yr);
+        if(!h){tip.style("display","none");cross.style("display","none");return;}
+        cross.attr("x1",x(yr)).attr("x2",x(yr)).style("display",null); tip.style("display",null).html(h);
+        const s=box.getBoundingClientRect().width/W; place(tip,box,px*s,py*s);})
+      .on("mouseleave",()=>{tip.style("display","none");cross.style("display","none");});
+  };
+  const row=(c,t,v)=>`<div class="row"><span><span style="color:${c}">●</span> ${t}</span><span class="kv">${v}</span></div>`;
+
+  // 1. the leading issuer, then and now
+  (function(){
+    const box=document.getElementById("lead"), tip=tipFor(box);
+    const ew=y=>E.ewn.us.find(r=>r.y===y).net, bl=E.us.bea_latest;
+    const M=Object.fromEntries(E.markers.map(k=>[k.c+k.y,k]));
+    const rows=[
+      {c:"uk",t:"UK 1913",v:M.uk1913.v,est:1,note:M.uk1913.note},
+      {c:"us",t:"US 1914",v:M.us1914.v,est:1,note:M.us1914.note},
+      {c:"us",t:"US 1919",v:M.us1919.v,est:1,note:M.us1919.note},
+      {c:"us",t:"US 1919 + war",v:M.us1919w.v,est:1,note:M.us1919w.note},
+      {c:"us",t:"US 1980",v:ew(1980),note:"Lane & Milesi-Ferretti"},
+      {c:"us",t:"US 2000",v:ew(2000),note:"Lane & Milesi-Ferretti"},
+      {c:"us",t:"US 2024",v:ew(2024),note:"Lane & Milesi-Ferretti"},
+      {c:"us",t:"US Q2 2026",v:bl.pct,note:`BEA, current vintage: $${bl.usd_tn}tn`}];
+    function draw(){
+      d3.select(box).select("svg").remove();
+      const W=width(box), n=W<560, rh=24, m={t:24,r:46,b:mb(W),l:n?94:104}, H=m.t+rows.length*rh+m.b;
+      const svg=d3.select(box).append("svg").attr("viewBox",`0 0 ${W} ${H}`);
+      const x=d3.scaleLinear([n?-180:-135,215],[m.l,W-m.r]);
+      svg.append("g").attr("class","grid").selectAll("line").data([-100,-50,50,100,150]).join("line").attr("x1",x).attr("x2",x).attr("y1",m.t).attr("y2",H-m.b);
+      svg.append("g").attr("class","axis").attr("transform",`translate(0,${H-m.b})`).call(d3.axisBottom(x).tickValues(n?[-100,0,100]:[-100,-50,0,50,100,150]).tickFormat(d=>d+"%").tickSizeOuter(0));
+      rows.forEach((r,i)=>{
+        const yc=m.t+i*rh+rh/2, x0=x(0), x1=x(r.v);
+        const g=svg.append("g");
+        g.append("text").attr("x",m.l-8).attr("y",yc+4).attr("text-anchor","end").attr("fill","var(--ink-2)").style("font","500 11.5px var(--f-mono)").text(r.t);
+        g.append("rect").attr("x",Math.min(x0,x1)).attr("y",yc-7).attr("width",Math.max(2,Math.abs(x1-x0))).attr("height",14).attr("rx",3)
+          .attr("fill",cc(r.c)).attr("opacity",r.est?.55:1);
+        g.append("text").attr("x",r.v>=0?x1+6:x1-6).attr("y",yc+4).attr("text-anchor",r.v>=0?"start":"end").attr("fill","var(--ink)").style("font","600 11.5px var(--f-mono)").text((r.est?"≈":"")+pct(r.v));
+        g.append("rect").attr("x",0).attr("y",yc-rh/2).attr("width",W).attr("height",rh).attr("fill","transparent")
+          .on("mousemove",ev=>{const [px,py]=d3.pointer(ev,box);tip.style("display",null).html(`<b>${r.t}</b> ${pc1(r.v)} of GDP<div class="ev">${r.note}${r.est?" (published estimate, approximate)":""}</div>`);place(tip,box,px,py);})
+          .on("mouseleave",()=>tip.style("display","none"));
+      });
+      svg.append("line").attr("x1",x(0)).attr("x2",x(0)).attr("y1",m.t-4).attr("y2",H-m.b).attr("stroke","var(--ink-3)");
+      title(svg,m,n?"Leader's net position, % of GDP":"Leading issuer's net external position, % of GDP (faded = published estimate)").attr("x",0);
+      brand(svg,W,H,n?"Source: Feinstein, Lewis, L&M-F, BEA":"Source: Feinstein (1972), Lewis (1938) via Eichengreen (1989), Lane & Milesi-Ferretti, BEA");
+    }
+    redraws.push(draw); draw();
+  })();
+
+  // 2. net position by issuer, 1970-2024
+  (function(){
+    const box=document.getElementById("nfa"), tip=tipFor(box), IS=["us","ea","uk","de","cn","jp"];
+    const on=c=>c==="jp"||visible.has(c);
+    function draw(){
+      d3.select(box).select("svg").remove();
+      const W=width(box), H=Math.round(Math.min(380,Math.max(280,W*.34))), m={t:22,r:46,b:mb(W),l:44};
+      const svg=d3.select(box).append("svg").attr("viewBox",`0 0 ${W} ${H}`);
+      const x=d3.scaleLinear([1970,2026],[m.l,W-m.r]), y=d3.scaleLinear([-100,100],[H-m.b,m.t]);
+      axisY(svg,y,m,W,[-100,-50,0,50,100],d=>d+"%");
+      xYears(svg,x,H-m.b,1970,2025,10);
+      const ln=d3.line().x(d=>x(d.y)).y(d=>y(d.net));
+      const labels=[];
+      IS.filter(on).forEach(c=>{
+        const r=E.ewn[c]; if(!r||!r.length) return;
+        svg.append("path").attr("d",ln(r)).attr("fill","none").attr("stroke",cc(c)).attr("stroke-width",2).attr("stroke-linejoin","round");
+        const e=r[r.length-1];
+        svg.append("circle").attr("cx",x(e.y)).attr("cy",y(e.net)).attr("r",3.5).attr("fill",cc(c)).attr("stroke","var(--surface)").attr("stroke-width",2);
+        labels.push({c,x:x(e.y)+7,y:y(e.net)+4});
+      });
+      labelNudge(labels,12,m.t,H-m.b).forEach(l=>svg.append("text").attr("x",l.x).attr("y",l.y).attr("fill","var(--ink-2)").style("font","600 11px var(--f-mono)").text(lab[l.c]));
+      title(svg,m,W<560?"Net position, % of GDP":"Net international investment position, % of GDP (excl. gold)");
+      brand(svg,W,H,"Source: Lane & Milesi-Ferretti, External Wealth of Nations (2024 vintage)");
+      hover(svg,box,tip,m,W,H,x,yr=>{
+        const rs=IS.filter(on).map(c=>[c,(E.ewn[c]||[]).find(r=>r.y===yr)]).filter(d=>d[1]).sort((a,b)=>b[1].net-a[1].net);
+        return rs.length?`<b>${yr}</b>`+rs.map(([c,r])=>row(cc(c),nm(c),W<560?pc1(r.net):`${pc1(r.net)} <span class="muted">debt ${pct(r.debt)} · equity ${pct(r.eq)}</span>`)).join(""):null;
+      });
+    }
+    redraws.push(draw); draw();
+  })();
+
+  // 3. US split: debt v equity
+  (function(){
+    const box=document.getElementById("split"), tip=tipFor(box), r=E.ewn.us;
+    const CD="var(--us)", CE="var(--seq-2)";
+    d3.select("#splitkey").html(`<span><i class="dot" style="background:${CD}"></i>Debt (net)</span><span><i class="dot" style="background:${CE}"></i>Equity and FDI (net)</span><span><i style="background:var(--ink)"></i>Total</span>`);
+    function draw(){
+      d3.select(box).select("svg").remove();
+      const W=width(box), H=Math.round(Math.min(320,Math.max(250,W*.55))), m={t:22,r:12,b:mb(W),l:44};
+      const svg=d3.select(box).append("svg").attr("viewBox",`0 0 ${W} ${H}`);
+      const x=d3.scaleLinear([1969.5,2024.5],[m.l,W-m.r]), y=d3.scaleLinear([-100,20],[H-m.b,m.t]);
+      axisY(svg,y,m,W,[-100,-75,-50,-25,0],d=>d+"%");
+      xYears(svg,x,H-m.b,1970,2024,W<400?20:10);
+      const bw=Math.max(1,(x(1971)-x(1970))-2);
+      r.forEach(d=>{
+        let up=0, dn=0;
+        [["debt",CD],["eq",CE]].forEach(([k,c])=>{
+          const v=d[k], a=v>=0?up:dn, b=a+v; if(v>=0) up=b; else dn=b;
+          svg.append("rect").attr("x",x(d.y)-bw/2).attr("width",bw).attr("y",y(Math.max(a,b))).attr("height",Math.abs(y(a)-y(b))).attr("fill",c)
+            .attr("stroke","var(--surface)").attr("stroke-width",Math.abs(y(a)-y(b))>3?1:0);
+        });
+      });
+      svg.append("path").attr("d",d3.line().x(d=>x(d.y)).y(d=>y(d.net))(r)).attr("fill","none").attr("stroke","var(--ink)").attr("stroke-width",2);
+      title(svg,m,"US net position by type, % of GDP");
+      brand(svg,W,H,"Source: Lane & Milesi-Ferretti");
+      hover(svg,box,tip,m,W,H,x,yr=>{const d=r.find(v=>v.y===yr); return d?`<b>${yr}</b> US`+row("var(--ink)","Total",pc1(d.net))+row(CD,"Debt",pc1(d.debt))+row(CE,"Equity and FDI",pc1(d.eq))+row("var(--ink-3)","Gross liabilities",f1(d.gross)+"%"):null;});
+    }
+    redraws.push(draw); draw();
+  })();
+
+  // 4. US income: the cushion
+  (function(){
+    const box=document.getElementById("inc"), tip=tipFor(box), U=E.us;
+    const CI="var(--us)", CF="var(--cn)";
+    d3.select("#inckey").html(`<span><i style="background:${CI}"></i>Net income from abroad</span><span><i style="background:${CF}"></i>Federal interest paid to foreigners</span>`);
+    function draw(){
+      d3.select(box).select("svg").remove();
+      const W=width(box), H=Math.round(Math.min(320,Math.max(250,W*.55))), m={t:22,r:12,b:mb(W),l:44};
+      const svg=d3.select(box).append("svg").attr("viewBox",`0 0 ${W} ${H}`);
+      const x=d3.scaleLinear([1929,2026],[m.l,W-m.r]), y=d3.scaleLinear([-0.5,2],[H-m.b,m.t]);
+      axisY(svg,y,m,W,[-0.5,0,0.5,1,1.5,2],d=>d+"%");
+      xYears(svg,x,H-m.b,1930,2025,W<400?40:20);
+      const ln=d3.line().x(d=>x(d.y)).y(d=>y(d.v));
+      svg.append("path").attr("d",ln(U.income)).attr("fill","none").attr("stroke",CI).attr("stroke-width",2).attr("stroke-linejoin","round");
+      svg.append("path").attr("d",ln(U.fed_interest)).attr("fill","none").attr("stroke",CF).attr("stroke-width",2).attr("stroke-linejoin","round");
+      [[U.income,CI],[U.fed_interest,CF]].forEach(([s,c])=>{const e=s[s.length-1];svg.append("circle").attr("cx",x(e.y)).attr("cy",y(e.v)).attr("r",3.5).attr("fill",c).attr("stroke","var(--surface)").attr("stroke-width",2);});
+      title(svg,m,"US, % of GDP");
+      brand(svg,W,H,"Source: BEA via FRED");
+      hover(svg,box,tip,m,W,H,x,yr=>{
+        const a=U.income.find(d=>d.y===yr), b=U.fed_interest.find(d=>d.y===yr), s=U.foreign_share.find(d=>d.y===yr);
+        if(!a&&!b) return null;
+        return `<b>${yr}</b> US`+(a?row(CI,"Net income from abroad",pc1(a.v)):"")+(b?row(CF,"Federal interest to foreigners",f1(b.v)+"%"):"")+(s?row("var(--ink-3)","Foreign share of federal debt",d3.format(".0f")(s.v)+"%"):"");
+      });
+    }
+    redraws.push(draw); draw();
+  })();
+})();
+
+// ---------- before the guilder: coin timeline
+(function(){
+  const box=document.getElementById("coins"), tip=tipFor(box);
+  const K={coin:["--coin","Coin: metal"],ledger:["--seq-3","Public-bank ledger"],gold:["--seq-5","Debt payable in gold"],fiat:["--seq-7","Debt alone"]};
+  // [label, short, kind, [from,to,faded?]..., note]
+  const ROWS=[
+    ["Athenian owl","Owl","coin",[[-485,-404,0],[-404,-27,1]],"Silver tetradrachm of about 17 g, struck in millions 485–404 BC; drachmas overlapped with Roman coin for centuries"],
+    ["Roman denarius","Denarius","coin",[[-27,64,0],[64,270,1]],"Silver about 98% before Nero's cut in AD 64, about half by 215, a few per cent by the 260s"],
+    ["Solidus (nomisma, bezant)","Solidus","coin",[[312,963,0],[963,1203,1]],"4.5 g of gold, nearly constant to the mid-10th century; lighter from 963, fineness cut in the 11th; replaced by the hyperpyron in 1092"],
+    ["Islamic dinar","Dinar","coin",[[696,970,0],[970,1250,1]],"4.25 g of gold, introduced in the 690s; debasement from the late 10th century, end date approximate"],
+    ["Florin","Florin","coin",[[1252,1533,0]],"About 3.5 g of gold, unchanged 1252–1533; leading coin until the ducat overtook it in the 15th century"],
+    ["Venetian ducat","Ducat","coin",[[1284,1797,0]],"About 3.5 g of gold, virtually unchanged from 1284 to the fall of the republic in 1797"],
+    ["Piece of eight","Piece of 8","coin",[[1497,1857,0]],"Silver, 0.931 fine in 1497, 0.917 from 1728, 0.903 from 1772; US legal tender until 1857"],
+    ["Bank of Amsterdam guilder","Guilder","ledger",[[1609,1795,0]],"Ledger money modelled on Venice's Banco di Rialto (1587)"],
+    ["Sterling","Sterling","gold",[[1821,1931,0]],"Convertible into gold 1821–1914 and 1925–31"],
+    ["Dollar","Dollar","gold",[[1944,1971,0]],"Convertible into gold for foreign central banks to 1971, then not","fiat",[[1971,2026,0]]]];
+  const yl=y=>y<0?`${-y} BC`:`${y}`;
+  d3.select("#coinkey").html(Object.values(K).map(([v,t])=>`<span><i class="dot" style="background:var(${v})"></i>${t}</span>`).join(""));
+  function draw(){
+    d3.select(box).select("svg").remove();
+    const W=width(box), n=W<560, rh=26, m={t:10,r:14,b:mb(W),l:n?84:186}, H=m.t+ROWS.length*rh+m.b;
+    const svg=d3.select(box).append("svg").attr("viewBox",`0 0 ${W} ${H}`);
+    const x=d3.scaleLinear([-500,2040],[m.l,W-m.r]), ticks=n?[-500,500,1500]:[-500,0,500,1000,1500,2000];
+    svg.append("g").attr("class","grid").selectAll("line").data(ticks).join("line").attr("x1",x).attr("x2",x).attr("y1",m.t).attr("y2",H-m.b);
+    svg.append("g").attr("class","axis").attr("transform",`translate(0,${H-m.b})`).call(d3.axisBottom(x).tickValues(ticks).tickFormat(d=>d===0?"AD 1":yl(d)).tickSizeOuter(0));
+    ROWS.forEach((r,i)=>{
+      const yc=m.t+i*rh+rh/2;
+      svg.append("text").attr("x",m.l-8).attr("y",yc+4).attr("text-anchor","end").attr("fill","var(--ink-2)").style("font","500 11.5px var(--f-mono)").text(n?r[1]:r[0]);
+      const segs=r[3].map(d=>[r[2],d]).concat(r[5]?r[6].map(d=>[r[5],d]):[]);
+      segs.forEach(([k,[a,b,f]])=>svg.append("rect").attr("x",x(a)).attr("width",Math.max(3,x(b)-x(a)-1)).attr("y",yc-7).attr("height",14).attr("rx",3)
+        .attr("fill",`var(${K[k][0]})`).attr("opacity",f?.4:1).attr("stroke","var(--ink-3)").attr("stroke-width",.6));
+      svg.append("rect").attr("x",0).attr("y",yc-rh/2).attr("width",W).attr("height",rh).attr("fill","transparent")
+        .on("mousemove",ev=>{const [px,py]=d3.pointer(ev,box);
+          tip.style("display",null).html(`<b>${r[0]}</b> ${yl(segs[0][1][0])} – ${yl(segs[segs.length-1][1][1])}<div class="ev">${r[4]}</div>`);place(tip,box,px,py);})
+        .on("mouseleave",()=>tip.style("display","none"));
+    });
+    brand(svg,W,H,n?"Source: see footer":"Source: Dwyer & Lothian (2002), Roberds & Velde (2014), Bundesbank, numismatic references");
+  }
+  redraws.push(draw); draw();
+})();
+
+// ---------- gold
+(function(){
+  const GD=B.gold;
+  (function(){
+    const box=document.getElementById("gold"), tip=tipFor(box);
+    d3.select("#goldkey").html(`<span><i style="background:var(--accent)"></i>Gold share (our calculation)</span><span style="color:var(--accent)"><i class="hollow"></i><span style="color:var(--ink-2)">ECB</span></span>`);
+    function draw(){
+      d3.select(box).select("svg").remove();
+      const W=width(box), H=Math.round(Math.min(320,Math.max(250,W*.55))), m={t:22,r:40,b:mb(W),l:40};
+      const svg=d3.select(box).append("svg").attr("viewBox",`0 0 ${W} ${H}`);
+      const x=d3.scaleLinear([1970,2027],[m.l,W-m.r]), y=d3.scaleLinear([0,60],[H-m.b,m.t]), tk=[0,20,40,60];
+      svg.append("g").attr("class","grid").selectAll("line").data(tk).join("line").attr("x1",m.l).attr("x2",W-m.r).attr("y1",y).attr("y2",y);
+      svg.append("g").attr("class","axis").attr("transform",`translate(${m.l},0)`).call(d3.axisLeft(y).tickValues(tk).tickFormat(d=>d+"%").tickSize(0)).call(g=>g.select(".domain").remove());
+      svg.append("g").attr("class","axis").attr("transform",`translate(0,${H-m.b})`).call(d3.axisBottom(x).tickValues(W<400?[1970,1990,2010]:[1970,1980,1990,2000,2010,2020]).tickFormat(d3.format("d")).tickSizeOuter(0));
+      svg.append("path").attr("d",d3.line().x(d=>x(d.y)).y(d=>y(d.v))(GD.ewn)).attr("fill","none").attr("stroke","var(--accent)").attr("stroke-width",2).attr("stroke-linejoin","round");
+      GD.ecb.share.forEach(d=>{
+        svg.append("circle").attr("cx",x(d.y)).attr("cy",y(d.v)).attr("r",4).attr("fill","var(--surface)").attr("stroke","var(--accent)").attr("stroke-width",2);
+        svg.append("text").attr("x",x(d.y)+8).attr("y",y(d.v)+4).attr("fill","var(--ink-2)").style("font","600 11px var(--f-mono)").text(d.v+"%");
+      });
+      svg.append("text").attr("x",m.l).attr("y",m.t-8).attr("fill","var(--ink-3)").style("font","11px var(--f-mono)").text("Gold, % of official reserves");
+      brand(svg,W,H,"Source: Lane & Milesi-Ferretti; ECB");
+      svg.append("rect").attr("x",m.l).attr("y",m.t).attr("width",W-m.l-m.r).attr("height",H-m.t-m.b).attr("fill","transparent")
+        .on("mousemove",ev=>{const [px,py]=d3.pointer(ev), yr=Math.round(x.invert(px)), d=GD.ewn.find(r=>r.y===yr), e=GD.ecb.share.find(r=>r.y===yr);
+          if(!d&&!e){tip.style("display","none");return;}
+          tip.style("display",null).html(`<b>${yr}</b> gold share`+(d?`<div class="row"><span>Our calculation</span><span class="kv">${f1(d.v)}%</span></div><div class="row muted"><span>Countries with gold data</span><span class="kv">${d.n}</span></div>`:"")+(e?`<div class="row"><span>ECB</span><span class="kv">${e.v}%</span></div>`:""));
+          const s=box.getBoundingClientRect().width/W; place(tip,box,px*s,py*s);})
+        .on("mouseleave",()=>tip.style("display","none"));
+    }
+    redraws.push(draw); draw();
+  })();
+  (function(){
+    const box=document.getElementById("goldp"), tip=tipFor(box);
+    const S=[["end2025_market","At market prices","var(--accent)",1],["end2025_at_2023_price","At end-2023 gold price","var(--accent)",.45]];
+    const C=[["gold","Gold"],["ust","US Treasuries"],["eur","Euro"]];
+    d3.select("#goldpkey").html(S.map(d=>`<span><i class="dot" style="background:${d[2]};opacity:${d[3]}"></i>${d[1]}</span>`).join(""));
+    function draw(){
+      d3.select(box).select("svg").remove();
+      const W=width(box), H=Math.round(Math.min(320,Math.max(250,W*.55))), m={t:22,r:40,b:mb(W),l:104};
+      const svg=d3.select(box).append("svg").attr("viewBox",`0 0 ${W} ${H}`);
+      const x=d3.scaleLinear([0,30],[m.l,W-m.r]), gh=(H-m.t-m.b)/3, bh=Math.min(18,(gh-12)/2);
+      svg.append("text").attr("x",0).attr("y",m.t-8).attr("fill","var(--ink-3)").style("font","11px var(--f-mono)").text("% of official reserves, end-2025");
+      C.forEach(([k,t],i)=>{
+        const yc=m.t+i*gh+gh/2;
+        svg.append("text").attr("x",m.l-8).attr("y",yc+4).attr("text-anchor","end").attr("fill","var(--ink-2)").style("font","500 11.5px var(--f-mono)").text(t);
+        S.forEach((d,j)=>{
+          const v=GD.ecb[d[0]][k], yy=yc+(j?1:-bh-1);
+          svg.append("rect").attr("x",m.l).attr("y",yy).attr("width",x(v)-m.l).attr("height",bh).attr("rx",3).attr("fill",d[2]).attr("opacity",d[3])
+            .on("mousemove",ev=>{const [px,py]=d3.pointer(ev,box);tip.style("display",null).html(`<b>${t}</b><div class="row"><span>${d[1]}</span><span class="kv">${v}%</span></div>`);place(tip,box,px,py);}).on("mouseleave",()=>tip.style("display","none"));
+          svg.append("text").attr("x",x(v)+6).attr("y",yy+bh/2+4).attr("fill","var(--ink)").style("font","600 11.5px var(--f-mono)").text(v+"%");
+        });
+      });
+      svg.append("line").attr("x1",m.l).attr("x2",m.l).attr("y1",m.t).attr("y2",H-m.b).attr("stroke","var(--ink-3)");
+      brand(svg,W,H,"Source: ECB (June 2026)");
+    }
+    redraws.push(draw); draw();
+  })();
+})();
+
+// ---------- heatmap
+(function(){
+  const box=document.getElementById("heat"), tip=tipFor(box);
+  const COMP=[["O2","Allocation"],["G2","Rule of law"],["FC","Foreign creditors"]];
+  const seq=d3.scaleQuantize([0,10],["--seq-0","--seq-1","--seq-2","--seq-3","--seq-4","--seq-5","--seq-6","--seq-7"]);
+  function draw(){
+    d3.select(box).select("svg").remove();
+    const W=width(box), yrs=B.years.filter(y=>y>=R0).concat([2026]);
+    const iss=ISS.filter(c=>visible.has(c)&&B.issuers[c].some(r=>r.y>=R0));
+    const lw=W<560?70:132, ch=W<560?11:13, groupGap=8, cw=(W-lw-6)/yrs.length;
+    const H=iss.length*(3*ch+groupGap)+(W<560?60:46);
+    const svg=d3.select(box).append("svg").attr("viewBox",`0 0 ${W} ${H}`);
+    let y0=0;
+    iss.forEach(c=>{
+      svg.append("text").attr("x",0).attr("y",y0+ch*1.5+4).attr("fill",col(c)).style("font","700 12px var(--f-display)").text(NM[c]);
+      COMP.forEach(([k,lab],j)=>{
+        if(W>=560) svg.append("text").attr("x",lw-6).attr("y",y0+j*ch+ch-3).attr("text-anchor","end").attr("fill","var(--ink-3)").style("font","10px var(--f-mono)").text(k);
+        yrs.forEach((yr,i)=>{
+          const r=B.issuers[c].find(d=>d.y===yr); if(!r) return;
+          svg.append("rect").attr("x",lw+i*cw).attr("y",y0+j*ch).attr("width",Math.max(1,cw-1)).attr("height",ch-1).attr("rx",1)
+            .attr("fill",`var(${seq(r[k])})`)
+            .on("mousemove",ev=>{const [px,py]=d3.pointer(ev,box);tip.style("display",null).html(`<b>${yr}${r.prov?"*":""}</b> ${NM[c]}<div class="row"><span>${lab} (${k})</span><span class="kv">${f1(r[k])}</span></div><div class="row"><span>Suitability</span><span class="kv">${f1(r.S)}</span></div>`);place(tip,box,px,py);})
+            .on("mouseleave",()=>tip.style("display","none"));
+        });
+      });
+      y0+=3*ch+groupGap;
+    });
+    yrs.forEach((yr,i)=>{ if(yr%50===0||(R0>=1870&&yr%25===0)) svg.append("text").attr("x",lw+i*cw+cw/2).attr("y",y0+12).attr("text-anchor","middle").attr("fill","var(--ink-3)").style("font","10.5px var(--f-mono)").text(yr); });
+    brand(svg,W,H,"Source: EFA scoring. Darker = higher barrier");
+  }
+  redraws.push(draw); draw();
+})();
+
+// ---------- events
+const ev=d3.select("#evlist");
+B.events.slice().sort((a,b)=>a[0]-b[0]).forEach(e=>{
+  const r=ev.append("div").attr("class","evrow");
+  r.append("span").attr("class","y").text(e[0]);
+  r.append("span").attr("class","c").style("color",col(e[1])).text(NM[e[1]]);
+  r.append("span").attr("class","d").text(e[3]>0?"▲":e[3]<0?"▼":"·");
+  r.append("span").text(e[4]);
+});
+
+let t; window.addEventListener("resize",()=>{clearTimeout(t);t=setTimeout(()=>redraws.forEach(f=>f()),150);});
+})();
+</script>
+
+</html>
